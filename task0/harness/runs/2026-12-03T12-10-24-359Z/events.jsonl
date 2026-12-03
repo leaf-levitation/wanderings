@@ -1,0 +1,12 @@
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825126,"type":"run_started","model":{"provider":"cc-switch-deep-seek","id":"deepseek-flash"},"goal":"请创建一个名为 hello.txt 的文件，内容为一行文字：wanderings M0 smoke test ok。完成后简短确认即可。"}
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825131,"type":"agent_start"}
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825131,"type":"pi_other","kind":"turn_start"}
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825132,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825132,"type":"message_end","role":"system","textPreview":""}
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825134,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825134,"type":"message_end","role":"user","textPreview":"请创建一个名为 hello.txt 的文件，内容为一行文字：wanderings M0 smoke test ok。完成后简短确认即可。"}
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825136,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825137,"type":"message_end","role":"assistant","stopReason":"error","textPreview":""}
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825138,"type":"pi_other","kind":"turn_end"}
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825138,"type":"pi_other","kind":"agent_end"}
+{"runId":"2026-12-03T12-10-24-359Z","ts":1796299825139,"type":"agent_settled"}

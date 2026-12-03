@@ -74,11 +74,14 @@ const server = createServer(async (req, res) => {
 		return json(200, { active: registry.list(), historical: listRunIds(RUNS_ROOT) });
 	}
 	if (url.pathname === "/api/runs" && req.method === "POST") {
-		let body = "";
-		req.on("data", (c) => (body += c));
+		const chunks: Buffer[] = [];
+		req.on("data", (c) => chunks.push(c as Buffer));
 		req.on("end", async () => {
 			try {
-				const { prototype, goal } = JSON.parse(body) as { prototype?: string; goal?: string };
+				const { prototype, goal } = JSON.parse(Buffer.concat(chunks).toString("utf8")) as {
+					prototype?: string;
+					goal?: string;
+				};
 				if (!goal?.trim()) return json(400, { error: "goal 不能为空" });
 				const proto = prototype ?? PROTOTYPES[0].id;
 				if (!PROTOTYPES.some((p) => p.id === proto)) return json(400, { error: `未知原型 ${proto}` });

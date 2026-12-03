@@ -1,0 +1,12 @@
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717917,"type":"run_started","model":{"provider":"cc-switch-deep-seek","id":"deepseek-flash"},"goal":"�봴��һ����Ϊ hello.txt ���ļ�������Ϊһ�����֣�wanderings M0 smoke test ok����ɺ���ȷ�ϼ��ɡ�"}
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717921,"type":"agent_start"}
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717922,"type":"pi_other","kind":"turn_start"}
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717923,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717923,"type":"message_end","role":"system","textPreview":""}
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717924,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717924,"type":"message_end","role":"user","textPreview":"�봴��һ����Ϊ hello.txt ���ļ�������Ϊһ�����֣�wanderings M0 smoke test ok����ɺ���ȷ�ϼ��ɡ�"}
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717928,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717929,"type":"message_end","role":"assistant","stopReason":"error","textPreview":""}
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717930,"type":"pi_other","kind":"turn_end"}
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717931,"type":"pi_other","kind":"agent_end"}
+{"runId":"2026-12-03T12-08-36-799Z","ts":1796299717934,"type":"agent_settled"}

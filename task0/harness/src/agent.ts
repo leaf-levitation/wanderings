@@ -22,13 +22,22 @@ export async function resolveTargetModel(): Promise<{ provider: string; id: stri
 	);
 }
 
+void resolveTargetModel; // 保留导出供诊断；实际建会话用 startWorkspaceSession 内的完整模型对象
+
 /** pi 原生事件 → 语义事件的最小映射；未知类型压缩转发，不丢不炸。 */
 export async function startWorkspaceSession(run: RunRecord, bus: EventBus): Promise<AgentSession> {
-	const model = await resolveTargetModel();
+	const modelRuntime = await ModelRuntime.create();
+	const available = await modelRuntime.getAvailable();
+	const model = available.find((m) => m.id === TARGET_MODEL_ID);
+	if (!model) {
+		throw new Error(
+			`模型 ${TARGET_MODEL_ID} 不可用（D15 唯一允许模型）。可用: ${available.map((m) => `${m.provider}/${m.id}`).join(", ") || "（无）"}`,
+		);
+	}
 	const { session } = await createAgentSession({
 		cwd: run.workspaceDir,
-		modelRuntime: await ModelRuntime.create(),
-		model: { provider: model.provider, id: model.id } as never,
+		modelRuntime,
+		model,
 	});
 
 	const unsubscribe = session.subscribe((event: { type: string } & Record<string, unknown>) => {
@@ -44,7 +53,12 @@ export async function startWorkspaceSession(run: RunRecord, bus: EventBus): Prom
 				break;
 			}
 			case "message_end": {
-				const msg = event.message as { role?: string; content?: unknown; stopReason?: string };
+				const msg = event.message as {
+					role?: string;
+					content?: unknown;
+					stopReason?: string;
+					errorMessage?: string;
+				};
 				let text = "";
 				if (Array.isArray(msg.content)) {
 					text = msg.content
@@ -58,6 +72,7 @@ export async function startWorkspaceSession(run: RunRecord, bus: EventBus): Prom
 					type: "message_end",
 					role: msg.role,
 					stopReason: msg.stopReason,
+					errorMessage: msg.errorMessage,
 					textPreview: text.slice(0, 2000),
 				});
 				break;
