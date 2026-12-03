@@ -3,6 +3,13 @@
 > 人类可读，只记架构级变更（如"把 agent loop 换成另一个东西"），不记日常实现细节。
 > 对应 task2 要求："维护一份人类可读，仅涉及顶层架构的探索记录"。
 
+## 2025-12-03 · M0 完成：vendor 骨架 + 单会话经 server 跑通
+
+- **已达成**：pi monorepo（@228040f，无子模块）vendor 至 `task0/harness/vendor/pi/`；server（node:http + ws）起服务；`createAgentSession` 以 deepseek-flash 建工作区会话，goal 即首条 prompt；run 目录（workspace/materials/handoff + events.jsonl）落地；WS 流式事件到 `agent_settled` 全链路验证通过（脚本 `scripts/m0-ws-check.mjs`，65 deltas）。
+- **踩坑记录**：① `createAgentSession` 的 `model` 必须传 `ModelRuntime.getAvailable()` 返回的**完整对象**（传 `{provider,id}` 引用会报 `No API provider registered for api: undefined`——运行时按对象上的 `api` 字段找适配器）；② 杀 server 用 `taskkill //F //IM node.exe` 的窗口标题过滤器杀不掉后台进程，必须按端口号杀（`netstat -ano | grep 7310`），否则旧进程继续用旧代码服务新请求，症状像"改了没生效"；③ Windows 控制台显示中文乱码是显示层假象，验证存储编码要用 `PYTHONIOENCODING=utf-8` 读文件本体。
+- **待办**：M0 正式验收的最后一步（浏览器 UI 目视流式输出）需要 Chrome 开启远程调试（`chrome://inspect/#remote-debugging` 勾选 Discover network targets），或用户直接打开 http://localhost:7310 目测。
+- **下一站 M1**：工作区最小环——goal.md 活文档 + 产出目录 + UI 状态面板 + **会话跨 server 重启持久**（pi session 按 cwd 持久化，恢复指定会话需用 `SessionManager` 装载历史条目再建会话，参见 examples/sdk/11-sessions.ts）。
+
 ## 2025-12-03 · 立项：M0 vendor 骨架
 
 **基线架构（来自 task0/plan.md 的 22 条钉死决策）**
