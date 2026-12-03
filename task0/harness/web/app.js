@@ -28,7 +28,7 @@ async function handleEvent(ev) {
 	if (!ev.runId || ev.runId !== activeRunId) return;
 	if (ev.type === "stream_delta") {
 		streamHadDelta = true;
-		appendStream(ev.text);
+		appendStream((ev.who === "mat" ? "[素材区] " : "") + ev.text);
 	} else if (ev.type === "stream_progress") {
 		// 打点即可，避免刷屏
 	} else {
@@ -38,6 +38,7 @@ async function handleEvent(ev) {
 		if (ev.type === "message_end" && ev.role === "assistant" && ev.errorMessage) {
 			appendStream("\n[error] " + ev.errorMessage + "\n");
 		}
+		if (ev.type === "phase_change") setPhase(ev.to);
 		if (ev.type === "run_resumed") appendStream(`\n[已恢复会话，共 ${ev.messageCount} 条历史消息]\n`);
 		if (ev.type === "agent_settled" || ev.type === "run_error" || ev.type === "run_resumed") refreshRuns();
 	}
@@ -90,20 +91,38 @@ async function selectRun(runId) {
 	$("#events").textContent = "";
 	renderRuns((await (await fetch("/api/runs")).json()).active ?? []);
 	const state = await (await fetch(`/api/runs/${runId}`)).json();
-	$("#resume").classList.toggle("hidden", !!state.attached);
+	$("#resume").classList.toggle("hidden", !!state.wsAttached);
+	setPhase(state.phase);
 	$("#file-list").innerHTML = (state.files ?? []).map((f) => `<li>${f}</li>`).join("") || "<li class='dim'>（空）</li>";
+	$("#handoff-list").innerHTML = (state.handoff ?? []).map((h) => `<li data-name="${h}">${h}</li>`).join("") || "<li class='dim'>（无）</li>";
+	document.querySelectorAll("#handoff-list li").forEach((li) => {
+		li.onclick = () => viewHandoff(runId, li.dataset.name);
+	});
 	const goalData = await (await fetch(`/api/runs/${runId}/goal`)).json();
 	$("#goal-file").value = goalData.goal ?? "";
 	const events = await (await fetch(`/api/runs/${runId}/events`)).json();
 	for (const ev of events) {
-		if (ev.type === "stream_delta") $("#stream").textContent += ev.text;
-		else {
-			const line = `[${new Date(ev.ts).toLocaleTimeString()}] ${ev.type}${ev.tool ? " · " + ev.tool : ""}${ev.kind ? " · " + ev.kind : ""}\n`;
+		if (ev.type === "stream_delta") {
+			const tag = ev.who === "mat" ? "[素材区] " : "";
+			$("#stream").textContent += tag + ev.text;
+		} else {
+			const line = `[${new Date(ev.ts).toLocaleTimeString()}] ${ev.who ? ev.who + " · " : ""}${ev.type}${ev.tool ? " · " + ev.tool : ""}${ev.kind ? " · " + ev.kind : ""}\n`;
 			$("#events").textContent += line;
 		}
 	}
 	$("#stream").scrollTop = $("#stream").scrollHeight;
 	$("#events").scrollTop = $("#events").scrollHeight;
+}
+
+function setPhase(phase) {
+	const el = $("#phase");
+	el.textContent = phase ? `协程: ${phase === "ws" ? "工作区" : "素材区"}` : "";
+	el.className = `phase-badge ${phase ?? "dim"}`;
+}
+
+async function viewHandoff(runId, name) {
+	const data = await (await fetch(`/api/runs/${runId}/handoff?name=${name}`)).json();
+	$("#handoff-view").textContent = data.content ?? data.error ?? "";
 }
 
 $("#start").onclick = async () => {

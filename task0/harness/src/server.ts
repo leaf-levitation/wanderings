@@ -1,16 +1,22 @@
-// wanderings harness server v1（M1）：静态外壳 + 原型注册表 + run 生命周期 + goal 活文档 + 会话恢复。
-// 不引 express；路由面按 EXPLORATION.md 决策 3 演进。
+// wanderings harness server v2（M2）：协程调度接入。
+// ws/mat 两 agent 交替运行；resume 时恢复双会话并按 pendingYield 重入正确阶段。
 
 import { createServer } from "node:http";
 import { readFile, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import { EventBus } from "./events.js";
 import { RunRegistry, ensureRunsRoot, listWorkspaceFiles, readEvents, saveRunMeta } from "./runs.js";
-import { humanNudge, resumeWorkspaceSession, startWorkspaceSession } from "./agent.js";
+import {
+	humanNudge,
+	resumeMaterialSession,
+	resumeWorkspaceSession,
+	startWorkspaceSession,
+} from "./agents.js";
+import { Scheduler } from "./scheduler.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -20,14 +26,15 @@ const PORT = Number(process.env.PORT ?? 7310);
 
 const bus = new EventBus(RUNS_ROOT);
 const registry = new RunRegistry(RUNS_ROOT);
+const scheduler = new Scheduler(bus);
 
 // ---- 原型注册表（前端多原型外壳的数据源） ----
 const PROTOTYPES = [
 	{
 		id: "wanderings-harness",
 		name: "wanderings · 协程 harness",
-		status: "v0-M1",
-		description: "工作区/素材区双 agent 协程；当前仅工作区单会话",
+		status: "v0-M2",
+		description: "工作区/素材区双 agent 协程交替；含让位与交接文档",
 	},
 ];
 
@@ -69,6 +76,22 @@ function readBody(req: import("node:http").IncomingMessage): Promise<string> {
 	});
 }
 
+/** 恢复 run 的双会话；若中断在素材区值班中（pendingYield 挂起），重新进入素材区阶段。 */
+async function resumeRun(rec: import("./runs.js").RunRecord): Promise<{ ws: number; mat: number }> {
+	const ws = await resumeWorkspaceSession(rec, bus, scheduler);
+	let mat = 0;
+	try {
+		const matSession = await resumeMaterialSession(rec, bus, scheduler);
+		mat = matSession.messages.length;
+	} catch {
+		mat = -1; // 素材区从未启动过（ws 单阶段中断），允许
+	}
+	if (rec.pendingYield && rec.phase === "mat" && rec.matSession) {
+		await scheduler.startMaterialPhase(rec, ws);
+	}
+	return { ws: ws.messages.length, mat };
+}
+
 // ---- HTTP ----
 const server = createServer(async (req, res) => {
 	const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
@@ -91,18 +114,31 @@ const server = createServer(async (req, res) => {
 		const sub = runMatch[2]?.slice(1);
 
 		if (!sub && req.method === "GET") {
+			const handoffDir = join(rec.dir, "handoff");
 			return json(200, {
 				runId: rec.runId,
 				prototype: rec.prototype,
 				goal: rec.goal,
 				status: rec.status,
+				phase: rec.phase,
+				pendingYield: rec.pendingYield ?? null,
 				startedAt: rec.startedAt,
-				attached: !!rec.session,
+				wsAttached: !!rec.session,
+				matAttached: !!rec.matSession,
 				files: listWorkspaceFiles(rec),
+				materials: listWorkspaceFiles({ ...rec, workspaceDir: rec.materialsDir } as never),
+				handoff: existsSync(handoffDir) ? readdirSync(handoffDir).filter((f) => f.endsWith(".md")) : [],
 			});
 		}
 		if (sub === "events" && req.method === "GET") {
 			return json(200, readEvents(RUNS_ROOT, rec.runId));
+		}
+		if (sub === "handoff" && req.method === "GET") {
+			const name = url.searchParams.get("name") ?? "";
+			if (!/^[a-z-]+\.md$/.test(name)) return json(400, { error: "非法文件名" });
+			const file = join(rec.dir, "handoff", name);
+			if (!existsSync(file)) return json(404, { error: "交接文档不存在" });
+			return json(200, { name, content: await readFile(file, "utf8") });
 		}
 		if (sub === "goal") {
 			const goalFile = join(rec.workspaceDir, "goal.md");
@@ -124,17 +160,17 @@ const server = createServer(async (req, res) => {
 		}
 		if (sub === "resume" && req.method === "POST") {
 			try {
-				const session = await resumeWorkspaceSession(rec, bus);
-				return json(200, { ok: true, sessionFile: session.sessionFile, messages: session.messages.length });
+				const counts = await resumeRun(rec);
+				return json(200, { ok: true, restoredMessages: counts });
 			} catch (err) {
 				return json(500, { error: String(err) });
 			}
 		}
 		if (sub === "prompt" && req.method === "POST") {
 			try {
-				const { text } = JSON.parse(await readBody(req)) as { text?: string };
+				const { text, who } = JSON.parse(await readBody(req)) as { text?: string; who?: "ws" | "mat" };
 				if (!text?.trim()) return json(400, { error: "text 不能为空" });
-				const r = await humanNudge(rec, bus, text.trim());
+				const r = await humanNudge(rec, bus, text.trim(), who);
 				return json(200, { ok: true, result: String(r) });
 			} catch (err) {
 				return json(400, { error: String(err) });
@@ -150,7 +186,7 @@ const server = createServer(async (req, res) => {
 			if (!PROTOTYPES.some((p) => p.id === proto)) return json(400, { error: `未知原型 ${proto}` });
 			const run = registry.create(proto, goal.trim());
 			json(200, { runId: run.runId });
-			await startWorkspaceSession(run, bus);
+			await startWorkspaceSession(run, bus, scheduler);
 		} catch (err) {
 			json(500, { error: String(err) });
 		}
@@ -174,7 +210,7 @@ server.on("upgrade", (req, socket, head) => {
 			ws.send(JSON.stringify({ ts: Date.now(), runId: "", type: "ws_hello", runs: registry.list() }));
 			ws.on("close", () => wsClients.delete(ws));
 			ws.on("message", () => {
-				// v1：前端消息仅作心跳/占位；M4 起承接叫停。
+				// v2：前端消息仅作心跳/占位；M4 起承接叫停。
 			});
 		});
 	} else {

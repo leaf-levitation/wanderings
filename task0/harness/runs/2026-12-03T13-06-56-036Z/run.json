@@ -1,0 +1,16 @@
+{
+  "runId": "2026-12-03T13-06-56-036Z",
+  "prototype": "wanderings-harness",
+  "goal": "写一首关于海的短诗（四行以内）。但是你对海一无所知——请让位给素材区，请它提供海的素材；收到素材后再写诗并结束。",
+  "status": "awaiting_human",
+  "startedAt": 1796303216048,
+  "workspaceDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-06-56-036Z\\workspace",
+  "materialsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-06-56-036Z\\materials",
+  "sessionsWsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-06-56-036Z\\sessions\\workspace",
+  "sessionsMatDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-06-56-036Z\\sessions\\materials",
+  "phase": "ws",
+  "pendingYield": null,
+  "pendingYieldBack": false,
+  "wsSessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-06-56-036Z\\sessions\\workspace\\2026-12-03T13-06-56-052Z_01a23c03-ddb3-711c-a82d-4770f8a0e5be.jsonl",
+  "matSessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-06-56-036Z\\sessions\\materials\\2026-12-03T13-07-00-997Z_01a23c03-f105-711c-a82d-47735ad2364d.jsonl"
+}

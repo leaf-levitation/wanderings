@@ -26,7 +26,7 @@
       <div id="runs-bar"></div>
     </section>
     <section id="stream-wrap">
-      <div class="pane-head">工作区输出 <span id="run-id" class="dim"></span>
+      <div class="pane-head">工作区输出 <span id="run-id" class="dim"></span> <span id="phase" class="phase-badge dim"></span>
         <button id="resume" class="mini hidden">恢复会话</button>
       </div>
       <pre id="stream"></pre>
@@ -50,6 +50,11 @@
           <input id="nudge" type="text" placeholder="给工作区 agent 的一句话">
           <button id="send-nudge" class="mini">发送</button>
         </div>
+      </div>
+      <div class="panel" id="handoff-panel">
+        <div class="pane-head">交接文档（协程往返记录）</div>
+        <ul id="handoff-list"></ul>
+        <pre id="handoff-view" class="dim" style="max-height:110px"></pre>
       </div>
       <div class="panel" id="feedback">
         <div class="pane-head">人工反馈（占位 · M4 接评分协议）</div>

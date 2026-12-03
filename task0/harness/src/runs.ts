@@ -6,16 +6,31 @@ import { join } from "node:path";
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
 import type { EventBus, HarnessEvent } from "./events.js";
 
+export interface YieldRequest {
+	blocker_note: string;
+	request?: string;
+}
+
 export interface RunRecord {
 	runId: string;
 	prototype: string;
 	goal: string;
 	dir: string;
 	workspaceDir: string;
-	sessionsDir: string;
+	materialsDir: string;
+	sessionsWsDir: string;
+	sessionsMatDir: string;
 	status: "running" | "awaiting_human" | "interrupted" | "completed" | "aborted";
+	/** 协程阶段：当前执行权在谁手上（M2） */
+	phase: "ws" | "mat";
+	/** 工作区已让位待素材区处理（挂起中） */
+	pendingYield?: YieldRequest;
+	/** 素材区已还位待回注工作区（瞬时标志） */
+	pendingYieldBack?: boolean;
 	session?: AgentSession;
-	unsubscribe?: () => void;
+	matSession?: AgentSession;
+	unsubscribeWs?: () => void;
+	unsubscribeMat?: () => void;
 	startedAt: number;
 }
 
@@ -34,8 +49,14 @@ export function saveRunMeta(rec: RunRecord): void {
 				status: rec.status,
 				startedAt: rec.startedAt,
 				workspaceDir: rec.workspaceDir,
-				sessionsDir: rec.sessionsDir,
-				sessionFile: rec.session?.sessionFile ?? null,
+				materialsDir: rec.materialsDir,
+				sessionsWsDir: rec.sessionsWsDir,
+				sessionsMatDir: rec.sessionsMatDir,
+				phase: rec.phase,
+				pendingYield: rec.pendingYield ?? null,
+				pendingYieldBack: rec.pendingYieldBack ?? false,
+				wsSessionFile: rec.session?.sessionFile ?? null,
+				matSessionFile: rec.matSession?.sessionFile ?? null,
 			},
 			null,
 			2,
@@ -71,20 +92,36 @@ export class RunRegistry {
 		const runId = new Date().toISOString().replace(/[:.]/g, "-");
 		const dir = join(this.runsRoot, runId);
 		const workspaceDir = join(dir, "workspace");
-		const sessionsDir = join(dir, "sessions");
+		const materialsDir = join(dir, "materials");
+		const sessionsWsDir = join(dir, "sessions", "workspace");
+		const sessionsMatDir = join(dir, "sessions", "materials");
 		mkdirSync(workspaceDir, { recursive: true });
-		mkdirSync(join(dir, "materials"), { recursive: true });
+		mkdirSync(materialsDir, { recursive: true });
 		mkdirSync(join(dir, "handoff"), { recursive: true });
-		mkdirSync(sessionsDir, { recursive: true });
+		mkdirSync(sessionsWsDir, { recursive: true });
+		mkdirSync(sessionsMatDir, { recursive: true });
 		writeFileSync(join(workspaceDir, "goal.md"), `# 工作目标\n\n${goal}\n`, "utf8");
+		writeFileSync(
+			join(workspaceDir, "AGENTS.md"),
+			"# 工作区 agent\n\n你是工作区 agent，负责具体的制作过程。你的工作目标在 goal.md（活文档，可能被人工或探索结果修改，不确定时重读它）。\n\n产出全部写入本目录。遇到卡点、需要新素材、或认为目标需要依据素材修正时，调用 yield_to_materials 工具让位给素材区；调用时必须在 blocker_note 写清卡点（探索必须有靶子）。除此之外不要使用该工具。\n",
+			"utf8",
+		);
+		writeFileSync(
+			join(materialsDir, "AGENTS.md"),
+			"# 素材区 agent\n\n你是素材区 agent（策展人）。工作区 agent 与你是协程交替关系：你值班时它完全挂起。\n\n你的领地是 materials/ 目录（含 selected/ 用于放置给工作区的材料）。收到交接后会拿到工作区的卡点自述，请整理/撰写/挑选合适的材料回应，或对目标提出修正建议。只处理当次交接。完成后必须调用 yield_back_to_workspace 还位。\n\n注：素材库（完整材料仓库）将在后续版本以检索 API 形式接入（M3）；当前你只能使用自己目录内的材料。\n",
+			"utf8",
+		);
 		const rec: RunRecord = {
 			runId,
 			prototype,
 			goal,
 			dir,
 			workspaceDir,
-			sessionsDir,
+			materialsDir,
+			sessionsWsDir,
+			sessionsMatDir,
 			status: "running",
+			phase: "ws",
 			startedAt: Date.now(),
 		};
 		saveRunMeta(rec);
@@ -108,8 +145,13 @@ function loadFromDisk(runsRoot: string, into: Map<string, RunRecord>): void {
 				goal: meta.goal ?? "",
 				dir,
 				workspaceDir: meta.workspaceDir ?? join(dir, "workspace"),
-				sessionsDir: meta.sessionsDir ?? join(dir, "sessions"),
+				materialsDir: meta.materialsDir ?? join(dir, "materials"),
+				sessionsWsDir: meta.sessionsWsDir ?? join(dir, "sessions", "workspace"),
+				sessionsMatDir: meta.sessionsMatDir ?? join(dir, "sessions", "materials"),
 				status: meta.status === "running" ? "interrupted" : (meta.status ?? "interrupted"),
+				phase: meta.phase ?? "ws",
+				pendingYield: meta.pendingYield ?? undefined,
+				pendingYieldBack: false,
 				startedAt: meta.startedAt ?? 0,
 			};
 			into.set(rec.runId, rec);

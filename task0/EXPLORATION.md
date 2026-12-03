@@ -3,6 +3,14 @@
 > 人类可读，只记架构级变更（如"把 agent loop 换成另一个东西"），不记日常实现细节。
 > 对应 task2 要求："维护一份人类可读，仅涉及顶层架构的探索记录"。
 
+## 2025-12-03 · M2 完成：协程交替（task0 架构核心落地）
+
+- **机制发现**：pi 的 `AgentToolResult.terminate: true` 可使 agent 循环在工具批次后**机械停止**——协程让位不需要 abort()、不靠提示词自觉，让位工具返回 terminate 即挂起。这是把"休息是工作的一部分"落成机械保证的关键原语。
+- **架构事实**：① 工作区挂 `yield_to_materials`（blocker_note 必填——探索必须有靶子），素材区挂 `yield_back_to_workspace`；② 调度器（scheduler.ts）状态机：ws settle 且 pendingYield → 唤醒素材区（交接文档内容内联注入为值班任务）；mat settle 且 pendingYieldBack → 交接文档回注工作区（idle 则 prompt、streaming 则 followUp）；③ 两会话各自持久目录 sessions/{workspace,materials}/；④ run.json 持久化 phase/pendingYield，重启后在正确阶段重入；⑤ 双方各有一份 AGENTS.md 角色提示（M5 再精修）。
+- **验收证据**：让位诱发型目标（"你对海一无所知"）全链路走通：工作区自述卡点让位 → 素材区产出 18KB 素材包+取舍说明 → 还位 → 工作区读料写诗并标注取材来源；双向交接文档落盘 handoff/；phase 徽章与交接查看器 UI 渲染正确。
+- **环境坑**：用户的浏览器是 **Edge，休眠标签页（sleeping tabs）会冻结后台测试页**——症状：页内 fetch/异步 evaluate/screenshot 全部挂起而同步 DOM 查询正常。对策：browser_switch_tab 唤醒后再操作；涉及自动化验证的页面要保持前台。
+- **下一站 M3**：素材 API 网关——渐进式披露端点（简介+按需原文）、钩子沙箱（超时/故障隔离）、契约文档机制、mini-yield 判断性 CI。
+
 ## 2025-12-03 · M1 完成：工作区最小环 + 会话跨重启持久
 
 - **新架构事实**：① 会话文件自包含——每个 run 的 pi session 存 `runs/<id>/sessions/`（`SessionManager.create/continueRecent` 的自定义 sessionDir），trajectory 交付物不再散落在全局 `~/.pi`；② run 元数据持久化——`run.json`（goal/status/sessionFile），server 重启时从磁盘重建注册表，上次 running 的标记为 interrupted；③ goal.md 成为活文档——`PUT /api/runs/:id/goal` 人工编辑，同时同步 run.json；④ 人工追问——`POST /api/runs/:id/prompt`，空闲时直入 prompt、运行中 followUp 排队（pi 原生 steer/followUp 机制）。
