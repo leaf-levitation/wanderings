@@ -10,6 +10,7 @@
 - **关键 bug（由素材区自己发现并定位）**：ctx 以函数传入 worker 被 structured-clone 拒绝（DataCloneError）→ 改为纯数据 ctx，worker 内部构造读取函数。教训：**沙箱边界上不能有任何不可克隆的东西**。
 - **边界观察**：素材区调试自己代码失败时会越界动 harness 源码（bash 进入 builder 目录写测试）——提示词边界约束挡不住探索冲动；M5 需要把"领地"写成机械约束（bash cwd/白名单）或至少在沙箱错误信息里预置"这是已知问题勿调试 harness"的自解释文案。
 - **API 设计修正**：resume 的阶段重入改为 fire-and-forget（值班任务可能跑几分钟，不能堵住响应）；新增 `/abort` 端点（D14 叫停机制的机械基础）。
+- **环境坑（新增两条）**：① Windows junction 会**被 git add -A 当真实目录遍历**——素材库挂载路径必须 gitignore（`**/materials/library/`），否则整个 scp-wiki-base 会被吞进仓库，且撞上库内 Chrome 锁文件直接 fatal；② 给 agent 的工具脚本若 spawn 了 worker/子进程，必须 `process.exit()`，否则 bash 工具永不返回（素材区自己踩过）。
 - **下一站 M4**：观测层 schema 定稿 + 全量事件落盘 + 前端呈现 + 评分表单。
 
 ## 2025-12-03 · M2 完成：协程交替（task0 架构核心落地）
