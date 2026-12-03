@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { Type } from "typebox";
 import { defineTool, type AgentSession } from "@earendil-works/pi-coding-agent";
 import type { EventBus } from "./events.js";
+import { loadPrompts, render } from "./prompts.js";
 import { saveRunMeta, type RunRecord } from "./runs.js";
 import { buildMaterialSession } from "./agents.js";
 
@@ -289,13 +290,8 @@ export class Scheduler {
 			if (wasJudgment) {
 				this.bus.emit({ runId: run.runId, ts: Date.now(), type: "judgment_resolved", action: "见 handoff/mat-to-ws.md" });
 			}
-			const msg = wasJudgment
-				? `你提交的判断性 CI 已由素材区裁定完毕，它已挂起。裁定内容如下，请阅读后继续工作：
-
-${response}`
-				: `素材区已完成处理并挂起。交接文档 handoff/mat-to-ws.md 内容如下，请阅读后继续工作：
-
-${response}`;
+			const sc = loadPrompts().scheduler;
+			const msg = render(wasJudgment ? (sc.judgment_back ?? "") : (sc.handoff_back ?? ""), { response });
 			if (wsSession.isStreaming) await wsSession.followUp(msg);
 			else await wsSession.prompt(msg);
 		}
@@ -305,44 +301,25 @@ ${response}`;
 	async startMaterialPhase(run: RunRecord, wsSession: AgentSession): Promise<void> {
 		this.bus.emit({ runId: run.runId, ts: Date.now(), type: "phase_change", from: "ws", to: "mat" });
 		const matSession = await buildMaterialSession(run, this.bus, this);
+		const sc = loadPrompts().scheduler;
 		let prompt: string;
 		if (run.pendingJudgment?.action === "__completion") {
 			const goalText = existsSync(join(run.workspaceDir, "goal.md"))
 				? readFileSync(join(run.workspaceDir, "goal.md"), "utf8")
 				: run.goal;
-			prompt = [
-				"工作区 agent 申请完成整个工作（completion CI）。请对照目标与素材严格裁定：",
-				"",
-				"## goal.md 快照",
-				goalText.trim(),
-				"",
-				"## 申请理由",
-				String(run.pendingJudgment.params.summary ?? ""),
-				"",
-				"裁定格式：response 的第一行必须是 COMPLETE 或 INCOMPLETE；后接理由；",
-				"若 INCOMPLETE，逐条列出缺失项（工作区会继续补齐后再次申请）。不要处理其它任何事情，裁完立即 yield_back。",
-			].join("\n");
+			prompt = render(sc.completion ?? "", {
+				goal: goalText.trim(),
+				summary: String(run.pendingJudgment.params.summary ?? ""),
+			});
 		} else if (run.pendingJudgment) {
-			prompt = [
-				"判断性 CI 请求（mini-yield）：工作区通过素材 API 调用了你定义为 judgment 的端点，只需处理这一个请求。",
-				`action: ${run.pendingJudgment.action}`,
-				`params: ${JSON.stringify(run.pendingJudgment.params)}`,
-				"",
-				"请亲自裁定（可读材料/跑代码/看库），然后调用 yield_back_to_workspace，response 写清裁定结论与理由——它就是返回给工作区的结果。不要处理其它任何事情。",
-			].join("\n");
+			prompt = render(sc.judgment ?? "", {
+				action: run.pendingJudgment.action,
+				params: JSON.stringify(run.pendingJudgment.params),
+			});
 		} else {
 			const handoffFile = join(run.dir, "handoff", "ws-to-mat.md");
 			const doc = existsSync(handoffFile) ? readFileSync(handoffFile, "utf8") : "（交接文档缺失）";
-			prompt = [
-				"工作区 agent 已让位，轮到你值班。以下是它留下的交接文档：",
-				"",
-				doc,
-				"",
-				"你的职责：针对卡点做出回应——按需从素材库（materials/library/，只读）选材、整理/撰写/挑选材料（写入 materials/ 下，路径在你的回应中告知），",
-				"登记 selected/index.json 简介，或对目标提出修正建议；如需新增 API 能力，写 materials/policy/api-extensions.js 并同步 api-contract.md。",
-				"只处理本次交接，不要展开与本次卡点无关的工作。",
-				"完成后调用 yield_back_to_workspace 工具还位；不调用它你就一直占用协程，工作区会一直挂起。",
-			].join("\n");
+			prompt = render(sc.material_phase ?? "", { handoff: doc });
 		}
 		if (matSession.isStreaming) await matSession.followUp(prompt);
 		else await matSession.prompt(prompt);

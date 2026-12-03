@@ -1,0 +1,20 @@
+{
+  "runId": "2026-12-03T14-14-58-131Z",
+  "prototype": "wanderings-harness",
+  "goal": "写两句话说明什么是协程（不要用工具，不要让位）。",
+  "status": "awaiting_human",
+  "startedAt": 1796307298142,
+  "question": "M5 提示词层验证：promptVersion 记录 + 领地观测事件",
+  "completionRequested": false,
+  "promptVersion": "v1-bc802c0d",
+  "workspaceDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-14-58-131Z\\workspace",
+  "materialsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-14-58-131Z\\materials",
+  "sessionsWsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-14-58-131Z\\sessions\\workspace",
+  "sessionsMatDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-14-58-131Z\\sessions\\materials",
+  "phase": "ws",
+  "pendingYield": null,
+  "pendingJudgment": null,
+  "pendingYieldBack": false,
+  "wsSessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-14-58-131Z\\sessions\\workspace\\2026-12-03T14-14-58-145Z_01a23c42-2761-70f8-bcfb-4724d649db3d.jsonl",
+  "matSessionFile": null
+}

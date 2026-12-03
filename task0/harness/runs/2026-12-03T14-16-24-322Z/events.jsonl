@@ -1,0 +1,15 @@
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307385458,"type":"run_started","phase":"ws","model":{"provider":"cc-switch-deep-seek","id":"deepseek-flash"},"goal":"用一句话回答：1+1 等于几？不要用工具。","question":"M5 复验","promptVersion":"v1-bc802c0d","sessionFile":"C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-16-24-322Z\\sessions\\workspace\\2026-12-03T14-16-24-335Z_01a23c43-780e-7471-ac7d-bdce8808678b.jsonl"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307385463,"type":"agent_start","who":"ws"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307385464,"type":"pi_other","who":"ws","kind":"turn_start"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307385471,"type":"pi_other","who":"ws","kind":"message_start"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307385471,"type":"message_end","who":"ws","role":"system","textPreview":""}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307385472,"type":"pi_other","who":"ws","kind":"message_start"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307385473,"type":"message_end","who":"ws","role":"user","textPreview":"用一句话回答：1+1 等于几？不要用工具。"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307385909,"type":"pi_other","who":"ws","kind":"message_start"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307386452,"type":"stream_progress","who":"ws","kind":"text_start"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307386455,"type":"stream_delta","who":"ws","text":"2"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307386460,"type":"stream_progress","who":"ws","kind":"text_end"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307386461,"type":"message_end","who":"ws","role":"assistant","stopReason":"stop","textPreview":"2"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307386463,"type":"pi_other","who":"ws","kind":"turn_end"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307386464,"type":"pi_other","who":"ws","kind":"agent_end"}
+{"runId":"2026-12-03T14-16-24-322Z","ts":1796307386465,"type":"agent_settled","who":"ws"}

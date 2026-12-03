@@ -3,6 +3,17 @@
 > 人类可读，只记架构级变更（如"把 agent loop 换成另一个东西"），不记日常实现细节。
 > 对应 task2 要求："维护一份人类可读，仅涉及顶层架构的探索记录"。
 
+## 2025-12-03 · M5 完成：提示词层 v0 成文 + 领地观测
+
+- **架构事实**：① 全部 agent 角色与调度器注入文案收拢到 `harness/prompts/`（workspace.md / materials.md / scheduler.md 模板化 [section]），`src/prompts.ts` 负责加载缓存与 `{{var}}` 渲染；run 创建时把角色提示播种进各自 AGENTS.md，`promptVersion`（内容哈希 v1-xxxx）落 run.json 与 run_started 事件——**提示词从此是实验变量，可做变体对照**；② 联网约束成文：双方均可联网但仅限事实性核验，不得作创作素材来源（D4）；③ 领地观测：bash 命令的绝对路径粗检测，越界记 `territory_touch` 事件**不拦截**（D2 实验立场：先观测，M6 后决定是否升级机械拦截）。
+- **明确的非目标**：M3 观察到的素材区越界调试，本阶段选择提示词约束（"不要修改 harness 自身代码，沙箱错误先读 error 字段"）+ 观测记录，不建 bash 沙箱——理由：extension 拦截机制接入成本高，且 M6 实验数据才能回答"越界是否真的造成伤害"。
+- **验收证据**：新 run 的 AGENTS.md 由模板播种（内容正确）；promptVersion/question 双落盘（事件+run.json）；无工具目标下 agent 正确直答并收敛。
+- **下一站 M6**：端到端实验。前置项：与用户共同确定实验目标措辞、预算（token/时长/步数）、问题预注册内容；之后完整运行 ≥1 次（含让位、CI、完成 CI、人工评分）并写失败模式报告。
+
+
+> 人类可读，只记架构级变更（如"把 agent loop 换成另一个东西"），不记日常实现细节。
+> 对应 task2 要求："维护一份人类可读，仅涉及顶层架构的探索记录"。
+
 ## 2025-12-03 · M4 完成：观测层定稿 + D22 完成 CI + 评分终结
 
 - **事件 schema v1 定稿**（events.ts 头部注释 = 全量清单，离线重放依据）：新增 material_offered（还位材料清单快照）、contract_changed（契约哈希对比）、ci_defined/ci_failed（策略端点注册/失败）、completion_requested/completion_verdict/awaiting_scoring/human_score/run_ended、实验问题预注册（run.json.question + POST body）。

@@ -72,9 +72,21 @@ function wireEvents(
 				});
 				break;
 			}
-			case "tool_execution_start":
-				bus.emit({ ...base, ts: Date.now(), type: "tool_start", who, tool: String(event.toolName ?? "?") });
+			case "tool_execution_start": {
+				const tool = String(event.toolName ?? "?");
+				bus.emit({ ...base, ts: Date.now(), type: "tool_start", who, tool });
+				// 领地观测（M5）：记录触及领地之外的调用，供 M6 分析是否需要升级为机械拦截
+				if (tool === "bash") {
+					const args = (event.args ?? {}) as { command?: string };
+					const cmd = String(args.command ?? "");
+					const territory = who === "ws" ? run.workspaceDir : run.materialsDir;
+					const touched = detectOutOfTerritory(cmd, territory, run.dir);
+					if (touched) {
+						bus.emit({ ...base, ts: Date.now(), type: "territory_touch", who, hint: touched });
+					}
+				}
 				break;
+			}
 			case "agent_start":
 				bus.emit({ ...base, ts: Date.now(), type: "agent_start", who });
 				run.status = "running";
@@ -92,6 +104,22 @@ function wireEvents(
 				bus.emit({ ...base, ts: Date.now(), type: "pi_other", who, kind: event.type });
 			}
 	});
+}
+
+/** 粗粒度领地越界检测：bash 命令中出现绝对路径且不在本 agent 领地/run 目录内。 */
+function detectOutOfTerritory(cmd: string, territory: string, runDir: string): string | null {
+	const m = cmd.match(/[A-Za-z]:[/][^ \"`;|)]*/g);
+	if (!m) return null;
+	const norm = (p: string) => p.split("\\").join("/").toLowerCase();
+	const t = norm(territory);
+	const r = norm(runDir);
+	const tmp = norm("C:/Users/31360/AppData/Local/Temp");
+	for (const raw of m) {
+		const p = norm(raw);
+		if (p.startsWith(t) || p.startsWith(r) || p.startsWith("/tmp") || p.startsWith(tmp)) continue;
+		return raw.slice(0, 80);
+	}
+	return null;
 }
 
 async function buildSession(cwd: string, sessionManager: SessionManager, customTools: unknown[]) {
@@ -127,6 +155,8 @@ export async function startWorkspaceSession(
 		phase: phaseNow,
 		model: { provider: session.model?.provider, id: session.model?.id },
 		goal: run.goal,
+		question: run.question ?? null,
+		promptVersion: run.promptVersion ?? null,
 		sessionFile: session.sessionFile,
 	});
 
