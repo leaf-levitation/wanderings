@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wanderings · harness 外壳</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="shell">
+  <aside id="sidebar">
+    <h1>wanderings</h1>
+    <p class="sub">原型外壳</p>
+    <ul id="proto-list"></ul>
+    <footer>
+      <a href="https://github.com/earendil-works/pi" target="_blank">pi</a> · vendor @ task0/harness/vendor/pi
+    </footer>
+  </aside>
+  <main id="main">
+    <section id="control">
+      <h2 id="proto-title">—</h2>
+      <div class="row">
+        <input id="goal" type="text" placeholder="初始工作目标（task0 v0：直接作为工作区 agent 的首条指令）">
+        <button id="start">启动运行</button>
+      </div>
+      <div id="runs-bar"></div>
+    </section>
+    <section id="stream-wrap">
+      <div class="pane-head">工作区输出 <span id="run-id" class="dim"></span></div>
+      <pre id="stream"></pre>
+      <div class="pane-head">事件流 <span class="dim">events.jsonl 镜像</span></div>
+      <pre id="events"></pre>
+    </section>
+    <section id="feedback">
+      <div class="pane-head">人工反馈（占位 · M4 接评分协议）</div>
+      <div id="feedback-body" class="dim">运行结束后在此打分：方法/目的/效果 + 1–10 分。</div>
+    </section>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

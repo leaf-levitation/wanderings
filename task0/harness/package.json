@@ -1,0 +1,21 @@
+{
+	"name": "wanderings-harness",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"description": "task0: 协程双 agent 创作 harness（工作区/素材区），基于 vendored pi",
+	"scripts": {
+		"dev": "tsx src/server.ts",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@earendil-works/pi-coding-agent": "1.7.0",
+		"ws": "^8.18.0"
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.0",
+		"@types/ws": "^8.5.10",
+		"tsx": "^4.19.0",
+		"typescript": "^5.6.0"
+	}
+}
