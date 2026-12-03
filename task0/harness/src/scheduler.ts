@@ -179,10 +179,12 @@ export class Scheduler {
 
 	/** agent_settled 后的状态转移：ws 挂起 → 唤醒素材区；素材区还位 → 唤醒工作区。 */
 	async onSettled(run: RunRecord, who: Phase, getSession: (who: Phase) => AgentSession | undefined): Promise<void> {
-		if (who === "ws" && run.pendingYield) {
+		if (who === "ws" && (run.pendingJudgment || run.pendingYield)) {
 			await this.startMaterialPhase(run, getSession("ws")!);
 		} else if (who === "mat" && run.pendingYieldBack) {
 			run.pendingYieldBack = false;
+			const wasJudgment = !!run.pendingJudgment;
+			run.pendingJudgment = undefined;
 			run.phase = "ws";
 			saveRunMeta(run);
 			const handoffFile = join(run.dir, "handoff", "mat-to-ws.md");
@@ -193,27 +195,48 @@ export class Scheduler {
 				return;
 			}
 			this.bus.emit({ runId: run.runId, ts: Date.now(), type: "phase_change", from: "mat", to: "ws" });
-			const msg = `素材区已完成处理并挂起。交接文档 handoff/mat-to-ws.md 内容如下，请阅读后继续工作：\n\n${response}`;
+			if (wasJudgment) {
+				this.bus.emit({ runId: run.runId, ts: Date.now(), type: "judgment_resolved", action: "见 handoff/mat-to-ws.md" });
+			}
+			const msg = wasJudgment
+				? `你提交的判断性 CI 已由素材区裁定完毕，它已挂起。裁定内容如下，请阅读后继续工作：
+
+${response}`
+				: `素材区已完成处理并挂起。交接文档 handoff/mat-to-ws.md 内容如下，请阅读后继续工作：
+
+${response}`;
 			if (wsSession.isStreaming) await wsSession.followUp(msg);
 			else await wsSession.prompt(msg);
 		}
 	}
 
-	/** 素材区阶段：唤醒（或复用）素材区会话，注入交接文档内容作为本次值班任务。 */
+	/** 素材区阶段：唤醒（或复用）素材区会话。判断性 CI 用最小提示（只含该请求）；常规让位注入完整交接。 */
 	async startMaterialPhase(run: RunRecord, wsSession: AgentSession): Promise<void> {
 		this.bus.emit({ runId: run.runId, ts: Date.now(), type: "phase_change", from: "ws", to: "mat" });
 		const matSession = await buildMaterialSession(run, this.bus, this);
-		const handoffFile = join(run.dir, "handoff", "ws-to-mat.md");
-		const doc = existsSync(handoffFile) ? readFileSync(handoffFile, "utf8") : "（交接文档缺失）";
-		const prompt = [
-			"工作区 agent 已让位，轮到你值班。以下是它留下的交接文档：",
-			"",
-			doc,
-			"",
-			"你的职责：针对卡点做出回应——整理/撰写/挑选材料（写入 materials/ 下，路径会在你的回应中告知），",
-			"或对目标提出修正建议。只处理本次交接，不要展开与本次卡点无关的工作。",
-			"完成后调用 yield_back_to_workspace 工具还位；不调用它你就一直占用协程，工作区会一直挂起。",
-		].join("\n");
+		let prompt: string;
+		if (run.pendingJudgment) {
+			prompt = [
+				"判断性 CI 请求（mini-yield）：工作区通过素材 API 调用了你定义为 judgment 的端点，只需处理这一个请求。",
+				`action: ${run.pendingJudgment.action}`,
+				`params: ${JSON.stringify(run.pendingJudgment.params)}`,
+				"",
+				"请亲自裁定（可读材料/跑代码/看库），然后调用 yield_back_to_workspace，response 写清裁定结论与理由——它就是返回给工作区的结果。不要处理其它任何事情。",
+			].join("\n");
+		} else {
+			const handoffFile = join(run.dir, "handoff", "ws-to-mat.md");
+			const doc = existsSync(handoffFile) ? readFileSync(handoffFile, "utf8") : "（交接文档缺失）";
+			prompt = [
+				"工作区 agent 已让位，轮到你值班。以下是它留下的交接文档：",
+				"",
+				doc,
+				"",
+				"你的职责：针对卡点做出回应——按需从素材库（materials/library/，只读）选材、整理/撰写/挑选材料（写入 materials/ 下，路径在你的回应中告知），",
+				"登记 selected/index.json 简介，或对目标提出修正建议；如需新增 API 能力，写 materials/policy/api-extensions.js 并同步 api-contract.md。",
+				"只处理本次交接，不要展开与本次卡点无关的工作。",
+				"完成后调用 yield_back_to_workspace 工具还位；不调用它你就一直占用协程，工作区会一直挂起。",
+			].join("\n");
+		}
 		if (matSession.isStreaming) await matSession.followUp(prompt);
 		else await matSession.prompt(prompt);
 	}

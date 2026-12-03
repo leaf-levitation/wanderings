@@ -10,6 +10,7 @@ import {
 import { saveRunMeta, type RunRecord } from "./runs.js";
 import type { EventBus } from "./events.js";
 import type { Phase, Scheduler } from "./scheduler.js";
+import { getMaterialApi } from "./material-api.js";
 
 export const TARGET_MODEL_ID = "deepseek-flash";
 
@@ -113,7 +114,8 @@ export async function startWorkspaceSession(
 	scheduler: Scheduler,
 ): Promise<AgentSession> {
 	const sessionManager = SessionManager.create(run.workspaceDir, run.sessionsWsDir);
-	const session = await buildSession(run.workspaceDir, sessionManager, [scheduler.yieldTool(run)]);
+	const wsTools = [scheduler.yieldTool(run), getMaterialApi(run, bus).gatewayTool()];
+	const session = await buildSession(run.workspaceDir, sessionManager, wsTools);
 	run.session = session;
 	run.unsubscribeWs = wireEvents(run, bus, "ws", (r, w) => scheduler.onSettled(r, w, getSessionOf(r)));
 	const phaseNow: Phase = run.phase = "ws";
@@ -159,7 +161,8 @@ export async function buildMaterialSession(
 export async function resumeWorkspaceSession(run: RunRecord, bus: EventBus, scheduler: Scheduler): Promise<AgentSession> {
 	if (run.session) return run.session;
 	const sessionManager = SessionManager.continueRecent(run.workspaceDir, run.sessionsWsDir);
-	const session = await buildSession(run.workspaceDir, sessionManager, [scheduler.yieldTool(run)]);
+	const wsTools = [scheduler.yieldTool(run), getMaterialApi(run, bus).gatewayTool()];
+	const session = await buildSession(run.workspaceDir, sessionManager, wsTools);
 	run.session = session;
 	run.unsubscribeWs = wireEvents(run, bus, "ws", (r, w) => scheduler.onSettled(r, w, getSessionOf(r)));
 	saveRunMeta(run);

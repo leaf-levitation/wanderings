@@ -3,6 +3,15 @@
 > 人类可读，只记架构级变更（如"把 agent loop 换成另一个东西"），不记日常实现细节。
 > 对应 task2 要求："维护一份人类可读，仅涉及顶层架构的探索记录"。
 
+## 2025-12-03 · M3 完成：素材 API 网关 + 判断性 CI + 策略沙箱
+
+- **架构事实**：① 网关——工作区唯一素材入口是 `materials_api(action, params)`；默认端点 intros/fetch_full/contract（harness 内置）；素材区用代码新增端点走同一网关；② 策略沙箱——素材区写的 `policy/api-extensions.js`（CJS：version/endpoints/handle）在 worker_threads 内执行，5s 硬超时 + terminate 崩溃隔离，文件哈希变更自动重载并发 policy_reloaded 事件；③ 契约——`api-contract.md` 骨架由 harness 播种（默认端点全部可能返回），素材区新增端点必须同步登记；④ 判断性 CI——端点声明 `judgment:true`，工作区调用即阻塞让位，素材区带记忆醒来只处理该请求即还位，裁定经 mat-to-ws.md 回注；⑤ 叫停——`handle` 返回 `{escalate}` → run 挂起等人；⑥ 素材库以 junction 挂载 `materials/library/`（只读约定，非强制）。
+- **验收证据**（多轮协程循环）：目标驱动工作区先探 API（contract/intros 返回空）→ 让位 → 素材区从真库选 5 篇 SCP 文档+格式指南、登记 index.json 简介、**写代码新增 check_format（机械）与 evaluate_draft（judgment）端点**、更新契约 → 还位 → 工作区经 API 取材写作 → 调 evaluate_draft 阻塞送审 → 裁定 nonpass（含具体 blocking 项）→ 修改 → 复核 pass（28/30 分，含算术自洽性核查：250mL/2h=3L/天 vs 5L桶+4L报警自洽）→ 收尾。第二阶段还观察到素材区自发调试沙箱缺陷。
+- **关键 bug（由素材区自己发现并定位）**：ctx 以函数传入 worker 被 structured-clone 拒绝（DataCloneError）→ 改为纯数据 ctx，worker 内部构造读取函数。教训：**沙箱边界上不能有任何不可克隆的东西**。
+- **边界观察**：素材区调试自己代码失败时会越界动 harness 源码（bash 进入 builder 目录写测试）——提示词边界约束挡不住探索冲动；M5 需要把"领地"写成机械约束（bash cwd/白名单）或至少在沙箱错误信息里预置"这是已知问题勿调试 harness"的自解释文案。
+- **API 设计修正**：resume 的阶段重入改为 fire-and-forget（值班任务可能跑几分钟，不能堵住响应）；新增 `/abort` 端点（D14 叫停机制的机械基础）。
+- **下一站 M4**：观测层 schema 定稿 + 全量事件落盘 + 前端呈现 + 评分表单。
+
 ## 2025-12-03 · M2 完成：协程交替（task0 架构核心落地）
 
 - **机制发现**：pi 的 `AgentToolResult.terminate: true` 可使 agent 循环在工具批次后**机械停止**——协程让位不需要 abort()、不靠提示词自觉，让位工具返回 terminate 即挂起。这是把"休息是工作的一部分"落成机械保证的关键原语。

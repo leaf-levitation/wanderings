@@ -86,8 +86,11 @@ async function resumeRun(rec: import("./runs.js").RunRecord): Promise<{ ws: numb
 	} catch {
 		mat = -1; // 素材区从未启动过（ws 单阶段中断），允许
 	}
-	if (rec.pendingYield && rec.phase === "mat" && rec.matSession) {
-		await scheduler.startMaterialPhase(rec, ws);
+	if ((rec.pendingYield || rec.pendingJudgment) && rec.phase === "mat" && rec.matSession) {
+		// fire-and-forget：值班任务可能跑几分钟，不能堵住 resume 响应
+		void scheduler.startMaterialPhase(rec, ws).catch((err) => {
+			bus.emit({ runId: rec.runId, ts: Date.now(), type: "run_error", error: `resume re-kick: ${String(err)}` });
+		});
 	}
 	return { ws: ws.messages.length, mat };
 }
@@ -165,6 +168,16 @@ const server = createServer(async (req, res) => {
 			} catch (err) {
 				return json(500, { error: String(err) });
 			}
+		}
+		if (sub === "abort" && req.method === "POST") {
+			const { who } = JSON.parse(await readBody(req)) as { who?: "ws" | "mat" };
+			const target = who === "mat" ? rec.matSession : rec.session;
+			if (!target) return json(400, { error: "目标会话未挂接" });
+			if (!target.isStreaming) return json(200, { ok: true, note: "目标并未在运行" });
+			void target.abort().then(() => {
+				bus.emit({ runId: rec.runId, ts: Date.now(), type: "aborted", who: who ?? "ws", by: "human" });
+			});
+			return json(200, { ok: true });
 		}
 		if (sub === "prompt" && req.method === "POST") {
 			try {

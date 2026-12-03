@@ -1,0 +1,39 @@
+{
+  "materials": [
+    {
+      "path": "selected/scp-format-guide.md",
+      "title": "SCP 文档格式与写作规范（素材库归纳）",
+      "intro": "素材区从 library/ 的 135 篇精品原创 SCP 中归纳出的可执行规范：四字段顺序、项目等级怎么选、特殊收容措施写什么、描述首句怎么写、基金会腔的宜与忌，以及一份 500 字结构模板和交稿自检表。它把「SCP 风格」拆成能照着写的规则，并附本库统计依据与 evaluate_draft 的评分标准。"
+    },
+    {
+      "path": "selected/scp-cn-2215-format-essay.md",
+      "title": "SCP-CN-2215（格式元小说：档案的解剖）",
+      "intro": "本库中的一篇元小说/评论，逐段讨论「项目编号」「项目等级」「特殊收容措施」「描述」「附录」在基金会文书里各自承担什么功能。它明确说项目等级代表收容难度而非危险程度，并解释 Thaumiel 的含义，是理解 SCP 格式惯例最直接的一手材料。"
+    },
+    {
+      "path": "selected/examples/scp-cn-463.md",
+      "title": "示例：SCP-CN-463（Neutralized，约 150 字）",
+      "intro": "一篇已归档的 Neutralized 级极短篇，四字段齐全，正文约 150 字。适合观察「500 字以内可以简到什么程度」，尤其是收容措施如何用两句话交代终止收容与善后。"
+    },
+    {
+      "path": "selected/examples/scp-cn-3019.md",
+      "title": "示例：SCP-CN-3019（约 390 字，含书信）",
+      "intro": "一篇短篇 SCP，等级写作「Neutralized Explained Pending（等待分级）」，用一份具体物证清单和一句意大利语短信收尾。适合观察短稿如何用细节而非形容词制造效果，以及并列等级的实际写法。"
+    },
+    {
+      "path": "selected/examples/scp-cn-2987.md",
+      "title": "示例：SCP-CN-2987（Keter，正文约 500 字、加脚注约 530 字）",
+      "intro": "最接近本次 500 字目标的完整标准 SCP：四字段、项目子编号、列表与脚注齐全，收容措施只有一句但足以支撑 Keter 的监控逻辑。适合作为结构模板逐段对照。"
+    },
+    {
+      "path": "selected/examples/scp-cn-002.md",
+      "title": "示例：SCP-CN-002（Safe，约 1800 字，含长附录）",
+      "intro": "一篇 Safe 级长文，正文用冷静的行政口吻描述一个「最不像异常的算法」，末尾附长篇第一人称 journal。适合观察 Safe 级如何用「无需特殊措施的载体」制造反差，以及正文与附录语气如何分工。"
+    },
+    {
+      "path": "selected/examples/scp-cn-2435.md",
+      "title": "示例：SCP-CN-2435（Euclid，约 950 字，含表格）",
+      "intro": "一篇 Euclid 级文档，把器官离体的身体异常写成清洁、作息与感染风险问题，并用表格罗列行为记录。是「基金会腔」的典型样本：内容离奇，语气始终临床、去情绪化。"
+    }
+  ]
+}
