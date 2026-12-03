@@ -6,6 +6,7 @@
   "startedAt": 1796304206983,
   "question": null,
   "completionRequested": false,
+  "promptVersion": null,
   "workspaceDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-23-26-976Z\\workspace",
   "materialsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-23-26-976Z\\materials",
   "sessionsWsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-23-26-976Z\\sessions\\workspace",

@@ -86,11 +86,29 @@ async function resumeRun(rec: import("./runs.js").RunRecord): Promise<{ ws: numb
 	} catch {
 		mat = -1; // 素材区从未启动过（ws 单阶段中断），允许
 	}
+	if (rec.budgetExhausted) {
+		// 停机/人工等待不计入工作预算：resume 视为新工作窗口
+		rec.budgetExhausted = false;
+		rec.startedAt = Date.now();
+		saveRunMeta(rec);
+		bus.emit({ runId: rec.runId, ts: Date.now(), type: "budget_reset", note: "resume 重置工作窗口" });
+	}
 	if ((rec.pendingYield || rec.pendingJudgment) && rec.phase === "mat" && rec.matSession) {
 		// fire-and-forget：值班任务可能跑几分钟，不能堵住 resume 响应
 		void scheduler.startMaterialPhase(rec, ws).catch((err) => {
 			bus.emit({ runId: rec.runId, ts: Date.now(), type: "run_error", error: `resume re-kick: ${String(err)}` });
 		});
+	}
+	if (rec.budget && !rec.budgetTimer) {
+		rec.budgetTimer = setTimeout(() => {
+			if (!rec.budgetExhausted && rec.session?.isStreaming) {
+				rec.budgetExhausted = true;
+				saveRunMeta(rec);
+				bus.emit({ runId: rec.runId, ts: Date.now(), type: "budget_exhausted", reason: "time" });
+				void rec.session?.abort().catch(() => {});
+				if (rec.matSession?.isStreaming) void rec.matSession.abort().catch(() => {});
+			}
+		}, (rec.budget.maxMinutes ?? 20) * 60_000);
 	}
 	return { ws: ws.messages.length, mat };
 }
@@ -126,6 +144,9 @@ const server = createServer(async (req, res) => {
 				phase: rec.phase,
 				question: rec.question ?? null,
 				completionRequested: !!rec.completionRequested,
+				tokensUsed: rec.tokensUsed ?? 0,
+				budgetExhausted: !!rec.budgetExhausted,
+				budget: rec.budget ?? null,
 				pendingYield: rec.pendingYield ?? null,
 				startedAt: rec.startedAt,
 				wsAttached: !!rec.session,

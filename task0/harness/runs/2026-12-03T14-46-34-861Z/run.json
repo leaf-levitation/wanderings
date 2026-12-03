@@ -1,0 +1,26 @@
+{
+  "runId": "2026-12-03T14-46-34-861Z",
+  "prototype": "wanderings-harness",
+  "goal": "设想多元宇宙是巨大的机器，每一条时间线都是一个进程。",
+  "status": "awaiting_human",
+  "startedAt": 1796310720402,
+  "question": null,
+  "completionRequested": true,
+  "promptVersion": null,
+  "workspaceDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-46-34-861Z\\workspace",
+  "materialsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-46-34-861Z\\materials",
+  "sessionsWsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-46-34-861Z\\sessions\\workspace",
+  "sessionsMatDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-46-34-861Z\\sessions\\materials",
+  "phase": "ws",
+  "pendingYield": null,
+  "pendingJudgment": null,
+  "budget": {
+    "maxMinutes": 20,
+    "maxTokens": 20000000
+  },
+  "tokensUsed": 6545010,
+  "budgetExhausted": false,
+  "pendingYieldBack": false,
+  "wsSessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-46-34-861Z\\sessions\\workspace\\2026-12-03T14-46-34-879Z_01a23c5f-187f-7133-b73b-e4725bdee15d.jsonl",
+  "matSessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T14-46-34-861Z\\sessions\\materials\\2026-12-03T15-05-19-505Z_01a23c70-4190-7485-bc26-11d90ab157cf.jsonl"
+}

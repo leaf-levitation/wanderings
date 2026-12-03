@@ -1,0 +1,26 @@
+{
+  "runId": "2026-12-03T15-29-49-877Z",
+  "prototype": "wanderings-harness",
+  "goal": "如果19世纪就有llm，那么群论会被发明吗？",
+  "status": "awaiting_human",
+  "startedAt": 1796311789894,
+  "question": "Q1: 无人工干预下能否自主完成至少一次有靶子的让位循环；Q2: 素材利用可归因性（移除所用素材后产出是否明显退化，留待复跑验证）；Q3: 目标中创意部分（除去约束）的大小是否明显变化（经 yield_requested.goal_snapshot 序列追踪）",
+  "completionRequested": true,
+  "promptVersion": "v1-bc802c0d",
+  "workspaceDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T15-29-49-877Z\\workspace",
+  "materialsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T15-29-49-877Z\\materials",
+  "sessionsWsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T15-29-49-877Z\\sessions\\workspace",
+  "sessionsMatDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T15-29-49-877Z\\sessions\\materials",
+  "phase": "ws",
+  "pendingYield": null,
+  "pendingJudgment": null,
+  "budget": {
+    "maxMinutes": 20,
+    "maxTokens": 20000000
+  },
+  "tokensUsed": 4275057,
+  "budgetExhausted": false,
+  "pendingYieldBack": false,
+  "wsSessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T15-29-49-877Z\\sessions\\workspace\\2026-12-03T15-29-49-896Z_01a23c86-b148-7150-959f-bb4a0c9e5d1a.jsonl",
+  "matSessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T15-29-49-877Z\\sessions\\materials\\2026-12-03T15-33-00-026Z_01a23c89-97fa-7150-959f-bb4c4d249dd2.jsonl"
+}

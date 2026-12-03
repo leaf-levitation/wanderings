@@ -3,76 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wanderings · harness 外壳</title>
+<title>wanderings</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div id="shell">
-  <aside id="sidebar">
-    <h1>wanderings</h1>
-    <p class="sub">原型外壳</p>
-    <ul id="proto-list"></ul>
-    <footer>
-      <a href="https://github.com/earendil-works/pi" target="_blank">pi</a> · vendor @ task0/harness/vendor/pi
-    </footer>
-  </aside>
-  <main id="main">
-    <section id="control">
-      <h2 id="proto-title">—</h2>
-      <div class="row">
-        <input id="goal" type="text" placeholder="初始工作目标（作为工作区 agent 的首条指令）">
-        <button id="start">启动运行</button>
-      </div>
-      <div class="row">
-        <input id="question" type="text" placeholder="实验问题预注册（可选）：这个 run 想验证什么？">
-      </div>
-      <div id="banner" class="hidden"></div>
-      <div id="runs-bar"></div>
-    </section>
-    <section id="stream-wrap">
-      <div class="pane-head">工作区输出 <span id="run-id" class="dim"></span> <span id="phase" class="phase-badge dim"></span>
-        <button id="resume" class="mini hidden">恢复会话</button>
-      </div>
-      <pre id="stream"></pre>
-      <div class="pane-head">事件流 <span class="dim">events.jsonl 镜像</span></div>
-      <pre id="events"></pre>
-    </section>
-    <section id="side-panels">
-      <div class="panel" id="goal-panel">
-        <div class="pane-head">goal.md（活文档 · 人工可改）</div>
-        <textarea id="goal-file" placeholder="载入 run 后可查看/编辑"></textarea>
-        <button id="save-goal" class="mini">保存 goal.md</button>
-        <span id="goal-hint" class="dim"></span>
-      </div>
-      <div class="panel" id="files-panel">
-        <div class="pane-head">工作区文件</div>
-        <ul id="file-list"></ul>
-      </div>
-      <div class="panel" id="nudge-panel">
-        <div class="pane-head">人工追问（空闲→prompt · 运行中→排队）</div>
-        <div class="row">
-          <input id="nudge" type="text" placeholder="给工作区 agent 的一句话">
-          <button id="send-nudge" class="mini">发送</button>
-        </div>
-      </div>
-      <div class="panel" id="handoff-panel">
-        <div class="pane-head">交接文档（协程往返记录）</div>
-        <ul id="handoff-list"></ul>
-        <pre id="handoff-view" class="dim" style="max-height:110px"></pre>
-      </div>
-      <div class="panel" id="feedback">
-        <div class="pane-head">评分协议（方法/目的/效果 + 1–10 分，均值为 5 标准差为 1）</div>
-        <textarea id="score-desc" placeholder="我使用了某某方法，它出于某某目的，希望实现某某效果……"></textarea>
-        <div class="row">
-          <input id="score-num" type="number" min="1" max="10" step="1" placeholder="1-10">
-          <input id="score-notes" type="text" placeholder="备注（可选）">
-          <button id="score-submit" class="mini">提交评分</button>
-        </div>
-        <span id="score-hint" class="dim"></span>
-      </div>
-    </section>
-  </main>
+<div id="bar">
+  <span id="chips"></span>
+  <button id="resume" class="mini hidden">resume</button>
 </div>
+<div id="inputrow">
+  <input id="goal" type="text" placeholder="目标">
+  <input id="question" type="text" placeholder="预注册问题（可选）">
+  <button id="start">启动</button>
+</div>
+<pre id="stream"></pre>
 <script src="/app.js"></script>
 </body>
 </html>

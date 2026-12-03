@@ -60,6 +60,12 @@ function wireEvents(
 						.map((c) => (c.type === "text" ? (c.text ?? "") : ""))
 						.join("");
 				}
+				// 预算累计（M6）：input+output+cacheRead+cacheWrite，计入缓存命中
+				const usage = (msg as { usage?: { input?: number; output?: number; cacheRead?: number; cacheWrite?: number } }).usage;
+				if (usage) {
+					run.tokensUsed =
+						(run.tokensUsed ?? 0) + (usage.input ?? 0) + (usage.output ?? 0) + (usage.cacheRead ?? 0) + (usage.cacheWrite ?? 0);
+				}
 				bus.emit({
 					...base,
 					ts: Date.now(),
@@ -69,7 +75,9 @@ function wireEvents(
 					stopReason: msg.stopReason,
 					errorMessage: msg.errorMessage,
 					textPreview: text.slice(0, 2000),
+					tokensUsed: run.tokensUsed,
 				});
+				maybeBudgetAbort(run, bus, session);
 				break;
 			}
 			case "tool_execution_start": {
@@ -122,6 +130,27 @@ function detectOutOfTerritory(cmd: string, territory: string, runDir: string): s
 	return null;
 }
 
+/** 预算超限即时中止：token 超限或时间超限（计时器亦走同一函数）。 */
+function maybeBudgetAbort(run: RunRecord, bus: EventBus, session: AgentSession): void {
+	const b = run.budget;
+	if (!b || run.budgetExhausted) return;
+	const overTokens = (run.tokensUsed ?? 0) > b.maxTokens;
+	const overTime = Date.now() - run.startedAt > b.maxMinutes * 60_000;
+	if (!overTokens && !overTime) return;
+	run.budgetExhausted = true;
+	saveRunMeta(run);
+	bus.emit({
+		runId: run.runId,
+		ts: Date.now(),
+		type: "budget_exhausted",
+		reason: overTokens ? "tokens" : "time",
+		tokensUsed: run.tokensUsed ?? 0,
+	});
+	void session.abort().catch(() => {});
+	const other = run.session === session ? run.matSession : run.session;
+	if (other?.isStreaming) void other.abort().catch(() => {});
+}
+
 async function buildSession(cwd: string, sessionManager: SessionManager, customTools: unknown[]) {
 	const modelRuntime = await ModelRuntime.create();
 	const model = await resolveModel(modelRuntime);
@@ -160,6 +189,9 @@ export async function startWorkspaceSession(
 		sessionFile: session.sessionFile,
 	});
 
+	run.budgetTimer = setTimeout(() => {
+		if (!run.budgetExhausted) maybeBudgetAbort(run, bus, session);
+	}, (run.budget?.maxMinutes ?? 20) * 60_000);
 	void session.prompt(run.goal).catch((err) => {
 		bus.emit({ runId: run.runId, ts: Date.now(), type: "run_error", error: String(err) });
 		run.status = "aborted";

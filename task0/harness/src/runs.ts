@@ -28,6 +28,14 @@ export interface RunRecord {
 	completionRequested?: boolean;
 	/** 契约文档上次快照哈希（M4：contract_changed 事件检测） */
 	lastContractHash?: string;
+	/** 预算（M6）：单任务上限，两 agent 共享同一池 */
+	budget?: { maxMinutes: number; maxTokens: number };
+	/** 已消耗 token（含缓存命中，跨两 agent 累加） */
+	tokensUsed?: number;
+	/** 预算耗尽标志（触发后调度器不再重入任何阶段） */
+	budgetExhausted?: boolean;
+	/** 预算硬计时器（非持久，进程内） */
+	budgetTimer?: ReturnType<typeof setTimeout>;
 	/** 提示词版本（M5）：本 run 使用的 prompts/ 快照 */
 	promptVersion?: string;
 	/** 协程阶段：当前执行权在谁手上（M2） */
@@ -72,6 +80,9 @@ export function saveRunMeta(rec: RunRecord): void {
 				phase: rec.phase,
 				pendingYield: rec.pendingYield ?? null,
 				pendingJudgment: rec.pendingJudgment ?? null,
+				budget: rec.budget ?? null,
+				tokensUsed: rec.tokensUsed ?? 0,
+				budgetExhausted: !!rec.budgetExhausted,
 				pendingYieldBack: rec.pendingYieldBack ?? false,
 				wsSessionFile: rec.session?.sessionFile ?? null,
 				matSessionFile: rec.matSession?.sessionFile ?? null,
@@ -107,6 +118,7 @@ export class RunRegistry {
 	}
 
 	create(prototype: string, goal: string, question?: string): RunRecord {
+		const budget = { maxMinutes: 20, maxTokens: 20_000_000 };
 		const runId = new Date().toISOString().replace(/[:.]/g, "-");
 		const dir = join(this.runsRoot, runId);
 		const workspaceDir = join(dir, "workspace");
@@ -139,6 +151,8 @@ export class RunRegistry {
 			phase: "ws",
 			question: question?.trim() || undefined,
 			promptVersion: prompts.version,
+			budget,
+			tokensUsed: 0,
 			startedAt: Date.now(),
 		};
 		saveRunMeta(rec);
@@ -170,6 +184,9 @@ function loadFromDisk(runsRoot: string, into: Map<string, RunRecord>): void {
 				pendingYield: meta.pendingYield ?? undefined,
 				pendingJudgment: meta.pendingJudgment ?? undefined,
 				pendingYieldBack: false,
+				budget: meta.budget ?? { maxMinutes: 20, maxTokens: 20_000_000 },
+				tokensUsed: meta.tokensUsed ?? 0,
+				budgetExhausted: !!meta.budgetExhausted,
 				startedAt: meta.startedAt ?? 0,
 			};
 			into.set(rec.runId, rec);

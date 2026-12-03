@@ -1,62 +1,19 @@
 :root {
   --bg: #101014; --panel: #17171d; --line: #26262e;
-  --fg: #d8d8de; --dim: #7c7c88; --accent: #6ea8fe; --ok: #7dd3a0; --err: #e07a7a;
+  --fg: #d8d8de; --dim: #7c7c88; --accent: #6ea8fe;
   font-size: 14px;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; }
-#shell { display: grid; grid-template-columns: 220px 1fr; height: 100vh; }
-#sidebar { background: var(--panel); border-right: 1px solid var(--line); padding: 16px 14px; display: flex; flex-direction: column; }
-#sidebar h1 { font-size: 16px; margin: 0 0 2px; letter-spacing: 1px; }
-#sidebar .sub { color: var(--dim); margin: 0 0 14px; font-size: 12px; }
-#proto-list { list-style: none; margin: 0; padding: 0; }
-#proto-list li { padding: 8px 10px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
-#proto-list li:hover { background: #1e1e26; }
-#proto-list li.active { border-color: var(--accent); color: var(--accent); }
-#proto-list .desc { color: var(--dim); font-size: 11px; margin-top: 2px; }
-#sidebar footer { margin-top: auto; color: var(--dim); font-size: 11px; }
-#main { display: flex; flex-direction: column; overflow: hidden; }
-#control { padding: 14px 18px; border-bottom: 1px solid var(--line); }
-#control h2 { margin: 0 0 10px; font-size: 15px; }
-.row { display: flex; gap: 8px; }
-#goal { flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 8px 10px; border-radius: 6px; }
-#start { background: var(--accent); color: #0b1220; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
-#runs-bar { margin-top: 8px; font-size: 12px; color: var(--dim); display: flex; gap: 10px; flex-wrap: wrap; }
-.run-chip { cursor: pointer; padding: 2px 6px; border-radius: 6px; border: 1px solid transparent; }
-.run-chip:hover { background: #1e1e26; }
-.run-chip.selected { border-color: var(--accent); }
-#stream-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0 18px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; }
+#bar { padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.chip { background: var(--panel); border: 1px solid var(--line); color: var(--dim); padding: 3px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+.chip.sel { border-color: var(--accent); color: var(--accent); }
+.chip.done { color: var(--ok, #7dd3a0); }
 .mini { background: transparent; border: 1px solid var(--line); color: var(--fg); padding: 2px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
 .mini:hover { border-color: var(--accent); color: var(--accent); }
 .hidden { display: none; }
-#side-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; border-top: 1px solid var(--line); max-height: 340px; overflow-y: auto; }
-.phase-badge { border: 1px solid var(--line); padding: 0 8px; border-radius: 10px; }
-.phase-badge.mat { color: #e8c268; }
-.phase-badge.ws { color: var(--accent); }
-#banner { margin-top: 8px; padding: 6px 10px; border-radius: 6px; font-size: 12.5px; }
-.banner-ok { background: #12301f; color: var(--ok); border: 1px solid #1e5c3a; }
-.banner-warn { background: #33220e; color: #e8c268; border: 1px solid #6b5518; }
-#score-desc { background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 6px 8px; border-radius: 6px; min-height: 54px; font-family: inherit; font-size: 12.5px; resize: vertical; }
-#score-num { width: 70px; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 5px 8px; border-radius: 6px; }
-#score-notes { flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 5px 8px; border-radius: 6px; font-size: 12.5px; }
-#question { background: var(--panel); border: 1px solid var(--line); color: var(--dim); padding: 5px 10px; border-radius: 6px; font-size: 12px; width: 100%; }
-#handoff-list { list-style: none; margin: 0; padding: 0; font-size: 12px; }
-#handoff-list li { cursor: pointer; padding: 2px 4px; border-radius: 4px; }
-#handoff-list li:hover { background: #1e1e26; color: var(--accent); }
-#handoff-view { font-size: 11.5px; overflow-y: auto; margin: 0; white-space: pre-wrap; }
-.panel { padding: 8px 0 10px; display: flex; flex-direction: column; gap: 6px; }
-#goal-file { background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 6px 8px; border-radius: 6px; min-height: 70px; font-family: inherit; font-size: 12.5px; resize: vertical; }
-#file-list { list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--dim); max-height: 70px; overflow-y: auto; }
-#nudge { flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 6px 8px; border-radius: 6px; font-size: 12.5px; }
-.pane-head { padding: 10px 0 4px; font-size: 12px; color: var(--fg); border-bottom: 1px solid var(--line); }
-.pane-head .dim { color: var(--dim); font-weight: normal; margin-left: 6px; }
-.dim { color: var(--dim); }
-pre { margin: 0; padding: 8px 0; overflow-y: auto; white-space: pre-wrap; word-break: break-word; font-family: Consolas, "Courier New", monospace; font-size: 12.5px; line-height: 1.55; }
-#stream { flex: 3; min-height: 120px; }
-#events { flex: 2; min-height: 80px; color: var(--dim); }
-#feedback { border-top: 1px solid var(--line); padding: 10px 18px 14px; }
-#feedback-body { font-size: 12px; }
-.badge { display: inline-block; padding: 1px 8px; border: 1px solid var(--line); border-radius: 10px; margin-right: 6px; }
-.badge.running { color: var(--accent); }
-.badge.awaiting_human { color: var(--ok); }
-.badge.aborted { color: var(--err); }
+#inputrow { padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; }
+#goal { flex: 2; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 7px 10px; border-radius: 6px; }
+#question { flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--dim); padding: 7px 10px; border-radius: 6px; font-size: 12px; }
+#start { background: var(--accent); color: #0b1220; border: none; padding: 7px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+#stream { flex: 1; margin: 0; padding: 10px 14px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; font-family: Consolas, "Courier New", monospace; font-size: 12.5px; line-height: 1.55; }

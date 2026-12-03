@@ -127,6 +127,7 @@ export class Scheduler {
 					who: "ws",
 					blocker_note: params.blocker_note,
 					request: params.request,
+					goal_snapshot: goalText,
 				});
 				return {
 					content: [
@@ -241,6 +242,18 @@ export class Scheduler {
 
 	/** agent_settled 后的状态转移：ws 挂起 → 唤醒素材区；素材区还位 → 唤醒工作区。 */
 	async onSettled(run: RunRecord, who: Phase, getSession: (who: Phase) => AgentSession | undefined): Promise<void> {
+		if (run.budgetExhausted) {
+			// 保留 pending 现场（resume 解除预算后可原地重入）；只挂起不推进
+			run.status = "awaiting_human";
+			saveRunMeta(run);
+			this.bus.emit({
+				runId: run.runId,
+				ts: Date.now(),
+				type: "budget_exhausted",
+				note: "调度器拒绝重入任何阶段（现场保留）",
+			});
+			return;
+		}
 		if (who === "ws" && (run.pendingJudgment || run.pendingYield)) {
 			await this.startMaterialPhase(run, getSession("ws")!);
 		} else if (who === "mat" && run.pendingYieldBack) {
