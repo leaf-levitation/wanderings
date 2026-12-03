@@ -31,8 +31,8 @@ function handleEvent(ev) {
 		const line = `[${new Date(ev.ts).toLocaleTimeString()}] ${ev.type}${ev.tool ? " · " + ev.tool : ""}${ev.error ? " · " + ev.error : ""}${ev.kind ? " · " + ev.kind : ""}\n`;
 		$("#events").textContent += line;
 		$("#events").scrollTop = $("#events").scrollHeight;
-		if (ev.type === "message_end" && ev.textPreview) {
-			$("#stream").textContent += "\n" + ev.textPreview + "\n";
+		if (ev.type === "message_end" && ev.role === "assistant" && ev.errorMessage) {
+			$("#stream").textContent += "\n[error] " + ev.errorMessage + "\n";
 		}
 		if (ev.type === "agent_settled" || ev.type === "run_error") {
 			refreshRuns();

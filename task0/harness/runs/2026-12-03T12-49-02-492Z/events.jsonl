@@ -1,0 +1,121 @@
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143411,"type":"run_started","model":{"id":"deepseek-flash","name":"deepseek-flash","api":"openai-completions","provider":"cc-switch-deep-seek","baseUrl":"https://api.deepseek.com/v1","reasoning":true,"thinkingLevelMap":{"minimal":null,"low":null,"medium":null,"high":"high","max":"max"},"input":["text"],"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0},"contextWindow":1000000,"maxTokens":384000},"goal":"请在当前目录创建一个名为 ui-check.txt 的文件，内容一行：UI streaming check。然后用一句话确认完成。"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143414,"type":"agent_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143415,"type":"pi_other","kind":"turn_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143416,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143419,"type":"message_end","role":"system","textPreview":""}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143420,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143420,"type":"message_end","role":"user","textPreview":"请在当前目录创建一个名为 ui-check.txt 的文件，内容一行：UI streaming check。然后用一句话确认完成。"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143711,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143857,"type":"stream_progress","kind":"text_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143858,"type":"stream_delta","text":"I"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143868,"type":"stream_delta","text":"'ll"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143869,"type":"stream_delta","text":" create"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143870,"type":"stream_delta","text":" that"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143871,"type":"stream_delta","text":" file"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143881,"type":"stream_delta","text":"."}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143897,"type":"stream_progress","kind":"toolcall_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143899,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143907,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143909,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143909,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143917,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143918,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143918,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143919,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143929,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143941,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143942,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143943,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143957,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143959,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143959,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143960,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143966,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143966,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143979,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143993,"type":"stream_progress","kind":"text_end"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143994,"type":"stream_progress","kind":"toolcall_end"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143995,"type":"message_end","role":"assistant","stopReason":"toolUse","textPreview":"I'll create that file."}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143996,"type":"tool_start","tool":"write"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302143998,"type":"pi_other","kind":"tool_execution_end"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144000,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144000,"type":"message_end","role":"toolResult","textPreview":"Successfully wrote to ui-check.txt"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144001,"type":"pi_other","kind":"turn_end"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144003,"type":"pi_other","kind":"turn_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144091,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144456,"type":"stream_progress","kind":"thinking_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144457,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144519,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144548,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144549,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144552,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144553,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144563,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144574,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144574,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144586,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144587,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144598,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144599,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144608,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144609,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144618,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144619,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144621,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144630,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144631,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144643,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144644,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144645,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144656,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144658,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144659,"type":"stream_progress","kind":"thinking_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144680,"type":"stream_progress","kind":"toolcall_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144681,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144692,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144693,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144694,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144707,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144708,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144709,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144710,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144717,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144718,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144728,"type":"stream_progress","kind":"toolcall_delta"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144742,"type":"stream_progress","kind":"thinking_end"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144743,"type":"stream_progress","kind":"toolcall_end"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144744,"type":"message_end","role":"assistant","stopReason":"toolUse","textPreview":""}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144745,"type":"tool_start","tool":"bash"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302144747,"type":"pi_other","kind":"tool_execution_update"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145036,"type":"pi_other","kind":"tool_execution_update"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145172,"type":"pi_other","kind":"tool_execution_end"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145173,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145174,"type":"message_end","role":"toolResult","textPreview":"UI streaming check\n"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145176,"type":"pi_other","kind":"turn_end"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145178,"type":"pi_other","kind":"turn_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145271,"type":"pi_other","kind":"message_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145543,"type":"stream_progress","kind":"text_start"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145545,"type":"stream_delta","text":"已在"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145555,"type":"stream_delta","text":"当前"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145556,"type":"stream_delta","text":"目录"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145556,"type":"stream_delta","text":"创建"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145557,"type":"stream_delta","text":" `"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145571,"type":"stream_delta","text":"ui"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145572,"type":"stream_delta","text":"-check"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145572,"type":"stream_delta","text":".txt"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145573,"type":"stream_delta","text":"`"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145574,"type":"stream_delta","text":"，"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145575,"type":"stream_delta","text":"内容"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145576,"type":"stream_delta","text":"为"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145577,"type":"stream_delta","text":"一行"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145588,"type":"stream_delta","text":" `"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145589,"type":"stream_delta","text":"UI"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145590,"type":"stream_delta","text":" streaming"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145591,"type":"stream_delta","text":" check"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145592,"type":"stream_delta","text":"`"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145593,"type":"stream_delta","text":"。"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145600,"type":"stream_progress","kind":"text_end"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145601,"type":"message_end","role":"assistant","stopReason":"stop","textPreview":"已在当前目录创建 `ui-check.txt`，内容为一行 `UI streaming check`。"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145602,"type":"pi_other","kind":"turn_end"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145602,"type":"pi_other","kind":"agent_end"}
+{"runId":"2026-12-03T12-49-02-492Z","ts":1796302145603,"type":"agent_settled"}
