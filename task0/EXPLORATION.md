@@ -3,6 +3,13 @@
 > 人类可读，只记架构级变更（如"把 agent loop 换成另一个东西"），不记日常实现细节。
 > 对应 task2 要求："维护一份人类可读，仅涉及顶层架构的探索记录"。
 
+## 2025-12-03 · M1 完成：工作区最小环 + 会话跨重启持久
+
+- **新架构事实**：① 会话文件自包含——每个 run 的 pi session 存 `runs/<id>/sessions/`（`SessionManager.create/continueRecent` 的自定义 sessionDir），trajectory 交付物不再散落在全局 `~/.pi`；② run 元数据持久化——`run.json`（goal/status/sessionFile），server 重启时从磁盘重建注册表，上次 running 的标记为 interrupted；③ goal.md 成为活文档——`PUT /api/runs/:id/goal` 人工编辑，同时同步 run.json；④ 人工追问——`POST /api/runs/:id/prompt`，空闲时直入 prompt、运行中 followUp 排队（pi 原生 steer/followUp 机制）。
+- **验收证据**：重启 → resume（挂回 7 条历史消息）→ 探针提问，agent 准确答出重启前创建的文件内容（purple-elephant-42）；goal 编辑写入并同步；UI 面板（goal 编辑器/文件列表/追问框/恢复按钮）全部渲染正确。
+- **踩坑记录**：AgentSession 无 `disposed` 属性（类型上只有 dispose 方法），挂接判断用 `run.session` 存在性；`session.prompt()` 返回 void、`followUp()/steer()` 返回 QueuedInputDisposition。
+- **下一站 M2**：协程交替——yield 工具、交接文档 schema、素材区会话、调度器（同一时刻至多一个 agent 在跑）。
+
 ## 2025-12-03 · M0 完成：vendor 骨架 + 单会话经 server 跑通
 
 - **已达成**：pi monorepo（@228040f，无子模块）vendor 至 `task0/harness/vendor/pi/`；server（node:http + ws）起服务；`createAgentSession` 以 deepseek-flash 建工作区会话，goal 即首条 prompt；run 目录（workspace/materials/handoff + events.jsonl）落地；WS 流式事件到 `agent_settled` 全链路验证通过（脚本 `scripts/m0-ws-check.mjs`，65 deltas）。

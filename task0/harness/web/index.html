@@ -20,20 +20,41 @@
     <section id="control">
       <h2 id="proto-title">—</h2>
       <div class="row">
-        <input id="goal" type="text" placeholder="初始工作目标（task0 v0：直接作为工作区 agent 的首条指令）">
+        <input id="goal" type="text" placeholder="初始工作目标（作为工作区 agent 的首条指令）">
         <button id="start">启动运行</button>
       </div>
       <div id="runs-bar"></div>
     </section>
     <section id="stream-wrap">
-      <div class="pane-head">工作区输出 <span id="run-id" class="dim"></span></div>
+      <div class="pane-head">工作区输出 <span id="run-id" class="dim"></span>
+        <button id="resume" class="mini hidden">恢复会话</button>
+      </div>
       <pre id="stream"></pre>
       <div class="pane-head">事件流 <span class="dim">events.jsonl 镜像</span></div>
       <pre id="events"></pre>
     </section>
-    <section id="feedback">
-      <div class="pane-head">人工反馈（占位 · M4 接评分协议）</div>
-      <div id="feedback-body" class="dim">运行结束后在此打分：方法/目的/效果 + 1–10 分。</div>
+    <section id="side-panels">
+      <div class="panel" id="goal-panel">
+        <div class="pane-head">goal.md（活文档 · 人工可改）</div>
+        <textarea id="goal-file" placeholder="载入 run 后可查看/编辑"></textarea>
+        <button id="save-goal" class="mini">保存 goal.md</button>
+        <span id="goal-hint" class="dim"></span>
+      </div>
+      <div class="panel" id="files-panel">
+        <div class="pane-head">工作区文件</div>
+        <ul id="file-list"></ul>
+      </div>
+      <div class="panel" id="nudge-panel">
+        <div class="pane-head">人工追问（空闲→prompt · 运行中→排队）</div>
+        <div class="row">
+          <input id="nudge" type="text" placeholder="给工作区 agent 的一句话">
+          <button id="send-nudge" class="mini">发送</button>
+        </div>
+      </div>
+      <div class="panel" id="feedback">
+        <div class="pane-head">人工反馈（占位 · M4 接评分协议）</div>
+        <div id="feedback-body" class="dim">运行结束后在此打分：方法/目的/效果 + 1–10 分。</div>
+      </div>
     </section>
   </main>
 </div>

@@ -1,5 +1,5 @@
-// run 管理 v0：一个 run = runs/<id>/ 目录 + 一个工作区 agent 会话。
-// 目录布局按 plan.md §3.2 预留（materials/handoff 属于 M2/M3）。
+// run 管理 v1（M1）：run 元数据持久化（run.json）+ 自包含会话目录 + 从磁盘重建注册表。
+// 目录布局按 plan.md §3.2：runs/<id>/{workspace,materials,handoff,sessions,events.jsonl,run.json}
 
 import { mkdirSync, writeFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -12,25 +12,55 @@ export interface RunRecord {
 	goal: string;
 	dir: string;
 	workspaceDir: string;
-	status: "running" | "awaiting_human" | "completed" | "aborted";
+	sessionsDir: string;
+	status: "running" | "awaiting_human" | "interrupted" | "completed" | "aborted";
 	session?: AgentSession;
 	unsubscribe?: () => void;
 	startedAt: number;
 }
 
+export function runJsonPath(rec: Pick<RunRecord, "dir">): string {
+	return join(rec.dir, "run.json");
+}
+
+export function saveRunMeta(rec: RunRecord): void {
+	writeFileSync(
+		runJsonPath(rec),
+		JSON.stringify(
+			{
+				runId: rec.runId,
+				prototype: rec.prototype,
+				goal: rec.goal,
+				status: rec.status,
+				startedAt: rec.startedAt,
+				workspaceDir: rec.workspaceDir,
+				sessionsDir: rec.sessionsDir,
+				sessionFile: rec.session?.sessionFile ?? null,
+			},
+			null,
+			2,
+		),
+		"utf8",
+	);
+}
+
 export class RunRegistry {
 	private runs = new Map<string, RunRecord>();
 
-	constructor(private runsRoot: string) {}
+	constructor(private runsRoot: string) {
+		loadFromDisk(runsRoot, this.runs);
+	}
 
 	list(): Array<Pick<RunRecord, "runId" | "prototype" | "status" | "goal" | "startedAt">> {
-		return [...this.runs.values()].map((r) => ({
-			runId: r.runId,
-			prototype: r.prototype,
-			status: r.status,
-			goal: r.goal,
-			startedAt: r.startedAt,
-		}));
+		return [...this.runs.values()]
+			.sort((a, b) => a.startedAt - b.startedAt)
+			.map((r) => ({
+				runId: r.runId,
+				prototype: r.prototype,
+				status: r.status,
+				goal: r.goal,
+				startedAt: r.startedAt,
+			}));
 	}
 
 	get(runId: string): RunRecord | undefined {
@@ -41,9 +71,11 @@ export class RunRegistry {
 		const runId = new Date().toISOString().replace(/[:.]/g, "-");
 		const dir = join(this.runsRoot, runId);
 		const workspaceDir = join(dir, "workspace");
+		const sessionsDir = join(dir, "sessions");
 		mkdirSync(workspaceDir, { recursive: true });
 		mkdirSync(join(dir, "materials"), { recursive: true });
 		mkdirSync(join(dir, "handoff"), { recursive: true });
+		mkdirSync(sessionsDir, { recursive: true });
 		writeFileSync(join(workspaceDir, "goal.md"), `# 工作目标\n\n${goal}\n`, "utf8");
 		const rec: RunRecord = {
 			runId,
@@ -51,11 +83,39 @@ export class RunRegistry {
 			goal,
 			dir,
 			workspaceDir,
+			sessionsDir,
 			status: "running",
 			startedAt: Date.now(),
 		};
+		saveRunMeta(rec);
 		this.runs.set(runId, rec);
 		return rec;
+	}
+}
+
+/** 服务重启后从磁盘重建注册表；上次"running"的 run 标记为 interrupted（会话文件仍在，可 resume）。 */
+function loadFromDisk(runsRoot: string, into: Map<string, RunRecord>): void {
+	if (!existsSync(runsRoot)) return;
+	for (const name of readdirSync(runsRoot)) {
+		const dir = join(runsRoot, name);
+		const metaFile = join(dir, "run.json");
+		if (!existsSync(metaFile)) continue;
+		try {
+			const meta = JSON.parse(readFileSync(metaFile, "utf8")) as Partial<RunRecord>;
+			const rec: RunRecord = {
+				runId: meta.runId ?? name,
+				prototype: meta.prototype ?? "wanderings-harness",
+				goal: meta.goal ?? "",
+				dir,
+				workspaceDir: meta.workspaceDir ?? join(dir, "workspace"),
+				sessionsDir: meta.sessionsDir ?? join(dir, "sessions"),
+				status: meta.status === "running" ? "interrupted" : (meta.status ?? "interrupted"),
+				startedAt: meta.startedAt ?? 0,
+			};
+			into.set(rec.runId, rec);
+		} catch (err) {
+			console.error(`[registry] failed to load run meta ${name}:`, err);
+		}
 	}
 }
 
@@ -64,7 +124,7 @@ export function ensureRunsRoot(root: string): string {
 	return root;
 }
 
-/** 读取历史 run 的 events.jsonl（M4 重放前的临时入口）。 */
+/** 读取 run 的 events.jsonl（前端重连历史 run 用）。 */
 export function readEvents(runsRoot: string, runId: string): HarnessEvent[] {
 	const file = join(runsRoot, runId, "events.jsonl");
 	if (!existsSync(file)) return [];
@@ -74,7 +134,15 @@ export function readEvents(runsRoot: string, runId: string): HarnessEvent[] {
 		.map((l) => JSON.parse(l) as HarnessEvent);
 }
 
-export function listRunIds(runsRoot: string): string[] {
-	if (!existsSync(runsRoot)) return [];
-	return readdirSync(runsRoot).filter((d) => existsSync(join(runsRoot, d, "events.jsonl")));
+/** 列出工作区文件（相对路径）。 */
+export function listWorkspaceFiles(rec: RunRecord, prefix = ""): string[] {
+	const base = join(rec.workspaceDir, prefix);
+	if (!existsSync(base)) return [];
+	const out: string[] = [];
+	for (const name of readdirSync(base, { withFileTypes: true })) {
+		const rel = prefix ? `${prefix}/${name.name}` : name.name;
+		if (name.isDirectory()) out.push(...listWorkspaceFiles(rec, rel));
+		else out.push(rel);
+	}
+	return out.sort();
 }

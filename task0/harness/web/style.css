@@ -22,7 +22,18 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe U
 #goal { flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 8px 10px; border-radius: 6px; }
 #start { background: var(--accent); color: #0b1220; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
 #runs-bar { margin-top: 8px; font-size: 12px; color: var(--dim); display: flex; gap: 10px; flex-wrap: wrap; }
+.run-chip { cursor: pointer; padding: 2px 6px; border-radius: 6px; border: 1px solid transparent; }
+.run-chip:hover { background: #1e1e26; }
+.run-chip.selected { border-color: var(--accent); }
 #stream-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0 18px; }
+.mini { background: transparent; border: 1px solid var(--line); color: var(--fg); padding: 2px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+.mini:hover { border-color: var(--accent); color: var(--accent); }
+.hidden { display: none; }
+#side-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; border-top: 1px solid var(--line); max-height: 300px; overflow-y: auto; }
+.panel { padding: 8px 0 10px; display: flex; flex-direction: column; gap: 6px; }
+#goal-file { background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 6px 8px; border-radius: 6px; min-height: 70px; font-family: inherit; font-size: 12.5px; resize: vertical; }
+#file-list { list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--dim); max-height: 70px; overflow-y: auto; }
+#nudge { flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 6px 8px; border-radius: 6px; font-size: 12.5px; }
 .pane-head { padding: 10px 0 4px; font-size: 12px; color: var(--fg); border-bottom: 1px solid var(--line); }
 .pane-head .dim { color: var(--dim); font-weight: normal; margin-left: 6px; }
 .dim { color: var(--dim); }

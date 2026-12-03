@@ -1,15 +1,16 @@
-// wanderings harness server v0（M0）：静态外壳 + 原型注册表 + run 创建 + WS 事件流。
-// 不引 express；路由面按 EXPLORATION.md 决策 3。
+// wanderings harness server v1（M1）：静态外壳 + 原型注册表 + run 生命周期 + goal 活文档 + 会话恢复。
+// 不引 express；路由面按 EXPLORATION.md 决策 3 演进。
 
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import { EventBus } from "./events.js";
-import { RunRegistry, ensureRunsRoot, listRunIds } from "./runs.js";
-import { startWorkspaceSession } from "./agent.js";
+import { RunRegistry, ensureRunsRoot, listWorkspaceFiles, readEvents, saveRunMeta } from "./runs.js";
+import { humanNudge, resumeWorkspaceSession, startWorkspaceSession } from "./agent.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -25,7 +26,7 @@ const PROTOTYPES = [
 	{
 		id: "wanderings-harness",
 		name: "wanderings · 协程 harness",
-		status: "v0-M0",
+		status: "v0-M1",
 		description: "工作区/素材区双 agent 协程；当前仅工作区单会话",
 	},
 ];
@@ -59,6 +60,15 @@ function serveStatic(pathname: string): Promise<{ body: string; type: string } |
 		.catch(() => null);
 }
 
+function readBody(req: import("node:http").IncomingMessage): Promise<string> {
+	return new Promise((resolve, reject) => {
+		const chunks: Buffer[] = [];
+		req.on("data", (c) => chunks.push(c as Buffer));
+		req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+		req.on("error", reject);
+	});
+}
+
 // ---- HTTP ----
 const server = createServer(async (req, res) => {
 	const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
@@ -71,29 +81,82 @@ const server = createServer(async (req, res) => {
 		return json(200, PROTOTYPES);
 	}
 	if (url.pathname === "/api/runs" && req.method === "GET") {
-		return json(200, { active: registry.list(), historical: listRunIds(RUNS_ROOT) });
+		return json(200, { active: registry.list() });
 	}
-	if (url.pathname === "/api/runs" && req.method === "POST") {
-		const chunks: Buffer[] = [];
-		req.on("data", (c) => chunks.push(c as Buffer));
-		req.on("end", async () => {
-			try {
-				const { prototype, goal } = JSON.parse(Buffer.concat(chunks).toString("utf8")) as {
-					prototype?: string;
-					goal?: string;
-				};
-				if (!goal?.trim()) return json(400, { error: "goal 不能为空" });
-				const proto = prototype ?? PROTOTYPES[0].id;
-				if (!PROTOTYPES.some((p) => p.id === proto)) return json(400, { error: `未知原型 ${proto}` });
-				const run = registry.create(proto, goal.trim());
-				json(200, { runId: run.runId });
-				await startWorkspaceSession(run, bus);
-			} catch (err) {
-				json(500, { error: String(err) });
+
+	const runMatch = url.pathname.match(/^\/api\/runs\/([^/]+)(\/[a-z]+)?$/);
+	if (runMatch) {
+		const rec = registry.get(runMatch[1]);
+		if (!rec) return json(404, { error: "run 不存在" });
+		const sub = runMatch[2]?.slice(1);
+
+		if (!sub && req.method === "GET") {
+			return json(200, {
+				runId: rec.runId,
+				prototype: rec.prototype,
+				goal: rec.goal,
+				status: rec.status,
+				startedAt: rec.startedAt,
+				attached: !!rec.session,
+				files: listWorkspaceFiles(rec),
+			});
+		}
+		if (sub === "events" && req.method === "GET") {
+			return json(200, readEvents(RUNS_ROOT, rec.runId));
+		}
+		if (sub === "goal") {
+			const goalFile = join(rec.workspaceDir, "goal.md");
+			if (req.method === "GET") {
+				return json(200, {
+					goal: existsSync(goalFile) ? await readFile(goalFile, "utf8") : "",
+					running: !!rec.session?.isStreaming,
+				});
 			}
-		});
+			if (req.method === "PUT") {
+				const { goal } = JSON.parse(await readBody(req)) as { goal?: string };
+				if (!goal?.trim()) return json(400, { error: "goal 不能为空" });
+				await writeFile(goalFile, `# 工作目标\n\n${goal.trim()}\n`, "utf8");
+				rec.goal = goal.trim();
+				saveRunMeta(rec);
+				bus.emit({ runId: rec.runId, ts: Date.now(), type: "goal_edited", by: "human" });
+				return json(200, { ok: true, running: !!rec.session?.isStreaming });
+			}
+		}
+		if (sub === "resume" && req.method === "POST") {
+			try {
+				const session = await resumeWorkspaceSession(rec, bus);
+				return json(200, { ok: true, sessionFile: session.sessionFile, messages: session.messages.length });
+			} catch (err) {
+				return json(500, { error: String(err) });
+			}
+		}
+		if (sub === "prompt" && req.method === "POST") {
+			try {
+				const { text } = JSON.parse(await readBody(req)) as { text?: string };
+				if (!text?.trim()) return json(400, { error: "text 不能为空" });
+				const r = await humanNudge(rec, bus, text.trim());
+				return json(200, { ok: true, result: String(r) });
+			} catch (err) {
+				return json(400, { error: String(err) });
+			}
+		}
+	}
+
+	if (url.pathname === "/api/runs" && req.method === "POST") {
+		try {
+			const { prototype, goal } = JSON.parse(await readBody(req)) as { prototype?: string; goal?: string };
+			if (!goal?.trim()) return json(400, { error: "goal 不能为空" });
+			const proto = prototype ?? PROTOTYPES[0].id;
+			if (!PROTOTYPES.some((p) => p.id === proto)) return json(400, { error: `未知原型 ${proto}` });
+			const run = registry.create(proto, goal.trim());
+			json(200, { runId: run.runId });
+			await startWorkspaceSession(run, bus);
+		} catch (err) {
+			json(500, { error: String(err) });
+		}
 		return;
 	}
+
 	const stat = await serveStatic(url.pathname);
 	if (stat) {
 		res.writeHead(200, { "content-type": stat.type });
@@ -110,9 +173,8 @@ server.on("upgrade", (req, socket, head) => {
 			wsClients.add(ws);
 			ws.send(JSON.stringify({ ts: Date.now(), runId: "", type: "ws_hello", runs: registry.list() }));
 			ws.on("close", () => wsClients.delete(ws));
-			ws.on("message", (data) => {
-				// v0：前端消息仅作心跳/占位；M1 起承接目标编辑与叫停。
-				void data;
+			ws.on("message", () => {
+				// v1：前端消息仅作心跳/占位；M4 起承接叫停。
 			});
 		});
 	} else {

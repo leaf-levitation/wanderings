@@ -1,0 +1,10 @@
+{
+  "runId": "2026-12-03T12-53-39-967Z",
+  "prototype": "wanderings-harness",
+  "goal": "创建文件 memory-check.txt，内容为一行：purple-elephant-42。创建成功后简短确认即可。\n\n【人工补充】后续所有产出请同时写一份 summary.md 概述。",
+  "status": "awaiting_human",
+  "startedAt": 1796302419976,
+  "workspaceDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T12-53-39-967Z\\workspace",
+  "sessionsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T12-53-39-967Z\\sessions",
+  "sessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T12-53-39-967Z\\sessions\\2026-12-03T12-53-39-978Z_01a23bf7-b80a-7435-8322-c4bd5d4e8051.jsonl"
+}
