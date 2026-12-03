@@ -39,6 +39,8 @@ async function handleEvent(ev) {
 			appendStream("\n[error] " + ev.errorMessage + "\n");
 		}
 		if (ev.type === "phase_change") setPhase(ev.to);
+		if (ev.type === "awaiting_scoring") setBanner("scoring");
+		if (ev.type === "ci_escalated") setBanner("escalated");
 		if (ev.type === "run_resumed") appendStream(`\n[已恢复会话，共 ${ev.messageCount} 条历史消息]\n`);
 		if (ev.type === "agent_settled" || ev.type === "run_error" || ev.type === "run_resumed") refreshRuns();
 	}
@@ -98,6 +100,9 @@ async function selectRun(runId) {
 	document.querySelectorAll("#handoff-list li").forEach((li) => {
 		li.onclick = () => viewHandoff(runId, li.dataset.name);
 	});
+	$("#banner").className = state.completionRequested ? "banner-ok" : "hidden";
+	if (state.completionRequested) $("#banner").textContent = "✓ 素材区裁定 COMPLETE——等待人工确认与评分";
+	setPhase(state.phase);
 	const goalData = await (await fetch(`/api/runs/${runId}/goal`)).json();
 	$("#goal-file").value = goalData.goal ?? "";
 	const events = await (await fetch(`/api/runs/${runId}/events`)).json();
@@ -120,6 +125,19 @@ function setPhase(phase) {
 	el.className = `phase-badge ${phase ?? "dim"}`;
 }
 
+function setBanner(state) {
+	const b = $("#banner");
+	if (state === "scoring") {
+		b.textContent = "✓ 素材区裁定 COMPLETE——等待人工确认与评分（右侧评分协议表单）";
+		b.className = "banner-ok";
+	} else if (state === "escalated") {
+		b.textContent = "⚠ 素材区策略叫停，等待人类介入（可用追问输入指导后继续）";
+		b.className = "banner-warn";
+	} else {
+		b.className = "hidden";
+	}
+}
+
 async function viewHandoff(runId, name) {
 	const data = await (await fetch(`/api/runs/${runId}/handoff?name=${name}`)).json();
 	$("#handoff-view").textContent = data.content ?? data.error ?? "";
@@ -128,10 +146,11 @@ async function viewHandoff(runId, name) {
 $("#start").onclick = async () => {
 	const goal = $("#goal").value.trim();
 	if (!goal || !currentProto) return;
+	const question = $("#question").value.trim();
 	const resp = await fetch("/api/runs", {
 		method: "POST",
 		headers: { "content-type": "application/json" },
-		body: JSON.stringify({ prototype: currentProto.id, goal }),
+		body: JSON.stringify({ prototype: currentProto.id, goal, question }),
 	});
 	const data = await resp.json();
 	if (data.runId) {
@@ -174,6 +193,24 @@ $("#send-nudge").onclick = async () => {
 	const data = await resp.json();
 	if (data.error) alert("发送失败: " + data.error);
 	else $("#nudge").value = "";
+};
+
+$("#score-submit").onclick = async () => {
+	if (!activeRunId) return;
+	const resp = await fetch(`/api/runs/${activeRunId}/score`, {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({
+			method: $("#score-desc").value,
+			purpose: $("#score-desc").value,
+			effect: $("#score-desc").value,
+			score: Number($("#score-num").value),
+			notes: $("#score-notes").value,
+		}),
+	});
+	const data = await resp.json();
+	$("#score-hint").textContent = data.ok ? "已记录，run 终结" : "失败: " + data.error;
+	setTimeout(() => ($("#score-hint").textContent = ""), 4000);
 };
 
 wsConnect();

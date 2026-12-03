@@ -1,0 +1,19 @@
+{
+  "runId": "2026-12-03T13-51-44-710Z",
+  "prototype": "wanderings-harness",
+  "goal": "创建 done.md，内容一行：M4 observability check。完成后立即调用 request_completion 申请完成，不要做其它任何事。",
+  "status": "completed",
+  "startedAt": 1796305904717,
+  "question": null,
+  "completionRequested": false,
+  "workspaceDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-51-44-710Z\\workspace",
+  "materialsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-51-44-710Z\\materials",
+  "sessionsWsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-51-44-710Z\\sessions\\workspace",
+  "sessionsMatDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-51-44-710Z\\sessions\\materials",
+  "phase": "ws",
+  "pendingYield": null,
+  "pendingJudgment": null,
+  "pendingYieldBack": false,
+  "wsSessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-51-44-710Z\\sessions\\workspace\\2026-12-03T13-51-44-720Z_01a23c2c-e44f-7203-b14e-1460978243e9.jsonl",
+  "matSessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-03T13-51-44-710Z\\sessions\\materials\\2026-12-03T13-51-47-396Z_01a23c2c-eec4-7203-b14e-1462c6e56b06.jsonl"
+}

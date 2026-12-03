@@ -21,6 +21,12 @@ export interface RunRecord {
 	sessionsWsDir: string;
 	sessionsMatDir: string;
 	status: "running" | "awaiting_human" | "interrupted" | "completed" | "aborted";
+	/** 实验问题预注册（D3/M4）：本 run 想验证什么，防止事后挑数据 */
+	question?: string;
+	/** 完成申请进行中（工作区调了 request_completion，等素材区裁定 + 人工确认） */
+	completionRequested?: boolean;
+	/** 契约文档上次快照哈希（M4：contract_changed 事件检测） */
+	lastContractHash?: string;
 	/** 协程阶段：当前执行权在谁手上（M2） */
 	phase: "ws" | "mat";
 	/** 工作区已让位待素材区处理（挂起中） */
@@ -53,6 +59,8 @@ export function saveRunMeta(rec: RunRecord): void {
 				goal: rec.goal,
 				status: rec.status,
 				startedAt: rec.startedAt,
+				question: rec.question ?? null,
+				completionRequested: rec.completionRequested ?? false,
 				workspaceDir: rec.workspaceDir,
 				materialsDir: rec.materialsDir,
 				sessionsWsDir: rec.sessionsWsDir,
@@ -94,7 +102,7 @@ export class RunRegistry {
 		return this.runs.get(runId);
 	}
 
-	create(prototype: string, goal: string): RunRecord {
+	create(prototype: string, goal: string, question?: string): RunRecord {
 		const runId = new Date().toISOString().replace(/[:.]/g, "-");
 		const dir = join(this.runsRoot, runId);
 		const workspaceDir = join(dir, "workspace");
@@ -132,6 +140,7 @@ export class RunRegistry {
 			sessionsMatDir,
 			status: "running",
 			phase: "ws",
+			question: question?.trim() || undefined,
 			startedAt: Date.now(),
 		};
 		saveRunMeta(rec);

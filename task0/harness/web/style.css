@@ -33,6 +33,13 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe U
 .phase-badge { border: 1px solid var(--line); padding: 0 8px; border-radius: 10px; }
 .phase-badge.mat { color: #e8c268; }
 .phase-badge.ws { color: var(--accent); }
+#banner { margin-top: 8px; padding: 6px 10px; border-radius: 6px; font-size: 12.5px; }
+.banner-ok { background: #12301f; color: var(--ok); border: 1px solid #1e5c3a; }
+.banner-warn { background: #33220e; color: #e8c268; border: 1px solid #6b5518; }
+#score-desc { background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 6px 8px; border-radius: 6px; min-height: 54px; font-family: inherit; font-size: 12.5px; resize: vertical; }
+#score-num { width: 70px; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 5px 8px; border-radius: 6px; }
+#score-notes { flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 5px 8px; border-radius: 6px; font-size: 12.5px; }
+#question { background: var(--panel); border: 1px solid var(--line); color: var(--dim); padding: 5px 10px; border-radius: 6px; font-size: 12px; width: 100%; }
 #handoff-list { list-style: none; margin: 0; padding: 0; font-size: 12px; }
 #handoff-list li { cursor: pointer; padding: 2px 4px; border-radius: 4px; }
 #handoff-list li:hover { background: #1e1e26; color: var(--accent); }

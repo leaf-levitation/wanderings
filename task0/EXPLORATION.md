@@ -3,6 +3,19 @@
 > 人类可读，只记架构级变更（如"把 agent loop 换成另一个东西"），不记日常实现细节。
 > 对应 task2 要求："维护一份人类可读，仅涉及顶层架构的探索记录"。
 
+## 2025-12-03 · M4 完成：观测层定稿 + D22 完成 CI + 评分终结
+
+- **事件 schema v1 定稿**（events.ts 头部注释 = 全量清单，离线重放依据）：新增 material_offered（还位材料清单快照）、contract_changed（契约哈希对比）、ci_defined/ci_failed（策略端点注册/失败）、completion_requested/completion_verdict/awaiting_scoring/human_score/run_ended、实验问题预注册（run.json.question + POST body）。
+- **D22 落地**：工作区挂 `request_completion` 工具 → pendingJudgment(action='__completion') → 素材区 mini-yield 裁定（response 首行 COMPLETE/INCOMPLETE）→ COMPLETE 则 run 进入 awaiting_human + completionRequested → 人工经评分表单 POST /score → human_score + run_ended → status=completed。INCOMPLETE 则裁定意见回注工作区继续。
+- **验收证据**：M4 测试 run 第一轮裁定 incomplete（当时解析有 bug）→ 修复 → 续 run 第二轮裁定 complete → awaiting_scoring → 评分 7 → completed。四状态全落盘。
+- **转义坑（第三次踩）**：JSON→bash→python 两层转义会把 `
+`/`` 变成真换行/退格写进源码——正则被无声破坏且 cat 不可见。对策：python 补丁里一律用 chr(92)/chr(10) 构造，写完 tsc + 控制字符扫描。
+- **下一站 M5**：提示词层 v0 收拢（工作区/素材区系统提示成文、让位判据、mini-yield 专注约束、领地机械约束评估）+ M6 实验准备。
+
+
+> 人类可读，只记架构级变更（如"把 agent loop 换成另一个东西"），不记日常实现细节。
+> 对应 task2 要求："维护一份人类可读，仅涉及顶层架构的探索记录"。
+
 ## 2025-12-03 · M3 完成：素材 API 网关 + 判断性 CI + 策略沙箱
 
 - **架构事实**：① 网关——工作区唯一素材入口是 `materials_api(action, params)`；默认端点 intros/fetch_full/contract（harness 内置）；素材区用代码新增端点走同一网关；② 策略沙箱——素材区写的 `policy/api-extensions.js`（CJS：version/endpoints/handle）在 worker_threads 内执行，5s 硬超时 + terminate 崩溃隔离，文件哈希变更自动重载并发 policy_reloaded 事件；③ 契约——`api-contract.md` 骨架由 harness 播种（默认端点全部可能返回），素材区新增端点必须同步登记；④ 判断性 CI——端点声明 `judgment:true`，工作区调用即阻塞让位，素材区带记忆醒来只处理该请求即还位，裁定经 mat-to-ws.md 回注；⑤ 叫停——`handle` 返回 `{escalate}` → run 挂起等人；⑥ 素材库以 junction 挂载 `materials/library/`（只读约定，非强制）。

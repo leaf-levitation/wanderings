@@ -3,6 +3,7 @@
 // 交接：结构化文档 handoff/ws→mat.md 与 handoff/mat→ws.md（D13）。
 
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Type } from "typebox";
 import { defineTool, type AgentSession } from "@earendil-works/pi-coding-agent";
@@ -11,6 +12,23 @@ import { saveRunMeta, type RunRecord } from "./runs.js";
 import { buildMaterialSession } from "./agents.js";
 
 export type Phase = "ws" | "mat";
+
+function countIntros(run: RunRecord): number {
+	const idx = join(run.materialsDir, "selected", "index.json");
+	if (!existsSync(idx)) return 0;
+	try {
+		const parsed = JSON.parse(readFileSync(idx, "utf8")) as { materials?: unknown[] };
+		return Array.isArray(parsed.materials) ? parsed.materials.length : 0;
+	} catch {
+		return 0;
+	}
+}
+
+function contractHash(run: RunRecord): string {
+	const f = join(run.materialsDir, "api-contract.md");
+	return existsSync(f) ? createHash("sha1").update(readFileSync(f)).digest("hex").slice(0, 8) : "";
+}
+
 
 interface YieldParams {
 	blocker_note: string;
@@ -163,6 +181,13 @@ export class Scheduler {
 					who: "mat",
 					response: params.response,
 				});
+				scheduler.bus.emit({
+					runId: run.runId,
+					ts: Date.now(),
+					type: "material_offered",
+					files: params.materials_offered ?? [],
+					introsCount: countIntros(run),
+				});
 				return {
 					content: [
 						{
@@ -177,16 +202,82 @@ export class Scheduler {
 		});
 	}
 
+	/** 完成申请工具（D22）：单 agent 不得自我认证完成——素材区裁定 + 人工确认才算结束。 */
+	requestCompletionTool(run: RunRecord) {
+		const scheduler = this;
+		return defineTool({
+			name: "request_completion",
+			label: "申请完成",
+			description:
+				"认为工作已达成 goal.md 时调用。这不是结束——素材区会对照目标与素材裁定 complete/incomplete；" +
+				"通过后还需要人类在前端确认与评分，run 才真正结束。summary 必填：做了什么、对应目标的哪一条。",
+			parameters: Type.Object({
+				summary: Type.String({ description: "完成申请：产出清单 + 与目标的对应关系" }),
+			}),
+			async execute(_id, params: { summary: string }, _signal, _onUpdate, _ctx) {
+				run.pendingJudgment = { action: "__completion", params: { summary: params.summary } };
+				run.phase = "mat";
+				saveRunMeta(run);
+				scheduler.bus.emit({
+					runId: run.runId,
+					ts: Date.now(),
+					type: "completion_requested",
+					summary: params.summary,
+				});
+				return {
+					content: [
+						{
+							type: "text" as const,
+							text: "COMPLETION_REQUESTED：申请已提交素材区裁定。你已挂起；裁定会以新输入返回。现在停止一切工作。",
+						},
+					],
+					details: { completion: true },
+					terminate: true,
+				};
+			},
+		});
+	}
+
 	/** agent_settled 后的状态转移：ws 挂起 → 唤醒素材区；素材区还位 → 唤醒工作区。 */
 	async onSettled(run: RunRecord, who: Phase, getSession: (who: Phase) => AgentSession | undefined): Promise<void> {
 		if (who === "ws" && (run.pendingJudgment || run.pendingYield)) {
 			await this.startMaterialPhase(run, getSession("ws")!);
 		} else if (who === "mat" && run.pendingYieldBack) {
 			run.pendingYieldBack = false;
-			const wasJudgment = !!run.pendingJudgment;
+			const wasCompletion = run.pendingJudgment?.action === "__completion";
+			const wasJudgment = !!run.pendingJudgment && !wasCompletion;
 			run.pendingJudgment = undefined;
 			run.phase = "ws";
+			const ch = contractHash(run);
+			if (ch && ch !== run.lastContractHash) {
+				this.bus.emit({ runId: run.runId, ts: Date.now(), type: "contract_changed", hash: ch });
+				run.lastContractHash = ch;
+			}
 			saveRunMeta(run);
+			if (wasCompletion) {
+				const verdictFile = join(run.dir, "handoff", "mat-to-ws.md");
+				const verdictText = existsSync(verdictFile) ? readFileSync(verdictFile, "utf8") : "";
+				const complete = verdictText.split("\n").some((l) => l.trim().startsWith("COMPLETE"));
+				this.bus.emit({
+					runId: run.runId,
+					ts: Date.now(),
+					type: "completion_verdict",
+					verdict: complete ? "complete" : "incomplete",
+					reasons: verdictText.slice(0, 800),
+				});
+				if (complete) {
+					run.status = "awaiting_human";
+					run.completionRequested = true;
+					saveRunMeta(run);
+					this.bus.emit({
+						runId: run.runId,
+						ts: Date.now(),
+						type: "awaiting_scoring",
+						note: "完成裁定 pass，等待人工确认与评分",
+					});
+					return;
+				}
+			}
 			const handoffFile = join(run.dir, "handoff", "mat-to-ws.md");
 			const response = existsSync(handoffFile) ? readFileSync(handoffFile, "utf8") : "（素材区未留下交接文档）";
 			const wsSession = getSession("ws");
@@ -215,7 +306,23 @@ ${response}`;
 		this.bus.emit({ runId: run.runId, ts: Date.now(), type: "phase_change", from: "ws", to: "mat" });
 		const matSession = await buildMaterialSession(run, this.bus, this);
 		let prompt: string;
-		if (run.pendingJudgment) {
+		if (run.pendingJudgment?.action === "__completion") {
+			const goalText = existsSync(join(run.workspaceDir, "goal.md"))
+				? readFileSync(join(run.workspaceDir, "goal.md"), "utf8")
+				: run.goal;
+			prompt = [
+				"工作区 agent 申请完成整个工作（completion CI）。请对照目标与素材严格裁定：",
+				"",
+				"## goal.md 快照",
+				goalText.trim(),
+				"",
+				"## 申请理由",
+				String(run.pendingJudgment.params.summary ?? ""),
+				"",
+				"裁定格式：response 的第一行必须是 COMPLETE 或 INCOMPLETE；后接理由；",
+				"若 INCOMPLETE，逐条列出缺失项（工作区会继续补齐后再次申请）。不要处理其它任何事情，裁完立即 yield_back。",
+			].join("\n");
+		} else if (run.pendingJudgment) {
 			prompt = [
 				"判断性 CI 请求（mini-yield）：工作区通过素材 API 调用了你定义为 judgment 的端点，只需处理这一个请求。",
 				`action: ${run.pendingJudgment.action}`,

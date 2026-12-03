@@ -23,6 +23,10 @@
         <input id="goal" type="text" placeholder="初始工作目标（作为工作区 agent 的首条指令）">
         <button id="start">启动运行</button>
       </div>
+      <div class="row">
+        <input id="question" type="text" placeholder="实验问题预注册（可选）：这个 run 想验证什么？">
+      </div>
+      <div id="banner" class="hidden"></div>
       <div id="runs-bar"></div>
     </section>
     <section id="stream-wrap">
@@ -57,8 +61,14 @@
         <pre id="handoff-view" class="dim" style="max-height:110px"></pre>
       </div>
       <div class="panel" id="feedback">
-        <div class="pane-head">人工反馈（占位 · M4 接评分协议）</div>
-        <div id="feedback-body" class="dim">运行结束后在此打分：方法/目的/效果 + 1–10 分。</div>
+        <div class="pane-head">评分协议（方法/目的/效果 + 1–10 分，均值为 5 标准差为 1）</div>
+        <textarea id="score-desc" placeholder="我使用了某某方法，它出于某某目的，希望实现某某效果……"></textarea>
+        <div class="row">
+          <input id="score-num" type="number" min="1" max="10" step="1" placeholder="1-10">
+          <input id="score-notes" type="text" placeholder="备注（可选）">
+          <button id="score-submit" class="mini">提交评分</button>
+        </div>
+        <span id="score-hint" class="dim"></span>
       </div>
     </section>
   </main>

@@ -33,7 +33,7 @@ const PROTOTYPES = [
 	{
 		id: "wanderings-harness",
 		name: "wanderings · 协程 harness",
-		status: "v0-M2",
+		status: "v0-M4",
 		description: "工作区/素材区双 agent 协程交替；含让位与交接文档",
 	},
 ];
@@ -124,6 +124,8 @@ const server = createServer(async (req, res) => {
 				goal: rec.goal,
 				status: rec.status,
 				phase: rec.phase,
+				question: rec.question ?? null,
+				completionRequested: !!rec.completionRequested,
 				pendingYield: rec.pendingYield ?? null,
 				startedAt: rec.startedAt,
 				wsAttached: !!rec.session,
@@ -179,6 +181,39 @@ const server = createServer(async (req, res) => {
 			});
 			return json(200, { ok: true });
 		}
+		if (sub === "score" && req.method === "POST") {
+			const { method, purpose, effect, score, notes } = JSON.parse(await readBody(req)) as {
+				method?: string;
+				purpose?: string;
+				effect?: string;
+				score?: number;
+				notes?: string;
+			};
+			if (typeof score !== "number" || score < 1 || score > 10) {
+				return json(400, { error: "score 必须是 1-10" });
+			}
+			bus.emit({
+				runId: rec.runId,
+				ts: Date.now(),
+				type: "human_score",
+				method: method ?? "",
+				purpose: purpose ?? "",
+				effect: effect ?? "",
+				score,
+				notes: notes ?? "",
+			});
+			rec.status = "completed";
+			rec.completionRequested = false;
+			saveRunMeta(rec);
+			bus.emit({
+				runId: rec.runId,
+				ts: Date.now(),
+				type: "run_ended",
+				how: "scored",
+				score,
+			});
+			return json(200, { ok: true });
+		}
 		if (sub === "prompt" && req.method === "POST") {
 			try {
 				const { text, who } = JSON.parse(await readBody(req)) as { text?: string; who?: "ws" | "mat" };
@@ -193,11 +228,15 @@ const server = createServer(async (req, res) => {
 
 	if (url.pathname === "/api/runs" && req.method === "POST") {
 		try {
-			const { prototype, goal } = JSON.parse(await readBody(req)) as { prototype?: string; goal?: string };
+			const { prototype, goal, question } = JSON.parse(await readBody(req)) as {
+				prototype?: string;
+				goal?: string;
+				question?: string;
+			};
 			if (!goal?.trim()) return json(400, { error: "goal 不能为空" });
 			const proto = prototype ?? PROTOTYPES[0].id;
 			if (!PROTOTYPES.some((p) => p.id === proto)) return json(400, { error: `未知原型 ${proto}` });
-			const run = registry.create(proto, goal.trim());
+			const run = registry.create(proto, goal.trim(), question);
 			json(200, { runId: run.runId });
 			await startWorkspaceSession(run, bus, scheduler);
 		} catch (err) {

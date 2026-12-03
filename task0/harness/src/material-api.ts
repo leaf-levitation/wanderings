@@ -32,12 +32,24 @@ export class MaterialApi {
 		return this.runtime.status();
 	}
 
+	private knownEndpoints = new Set<string>();
+
 	private async meta(): Promise<MetaEndpoints> {
 		const hash = this.runtime.status().hash;
 		if (this.metaCache && this.metaCache.hash === hash) return this.metaCache.endpoints;
 		if (hash === "") return {};
 		const res = await this.runtime.call("__meta", {});
 		const endpoints = res.ok ? ((res.result as MetaEndpoints) ?? {}) : {};
+		const fresh = Object.keys(endpoints).filter((k) => !this.knownEndpoints.has(k) && k !== "__meta");
+		if (fresh.length > 0) {
+			for (const k of fresh) this.knownEndpoints.add(k);
+			this.bus.emit({
+				runId: this.run.runId,
+				ts: Date.now(),
+				type: "ci_defined",
+				endpoints: fresh.map((k) => ({ name: k, judgment: !!endpoints[k]?.judgment })),
+			});
+		}
 		this.metaCache = { hash, endpoints };
 		if (hash !== "" && !res.ok) {
 			this.bus.emit({
@@ -166,6 +178,15 @@ export class MaterialApi {
 							};
 						}
 						out = await api.runtime.call(params.action, p);
+						if (out.ok === false && !out.escalate) {
+							api.bus.emit({
+								runId: run.runId,
+								ts: Date.now(),
+								type: "ci_failed",
+								action: params.action,
+								error: String(out.error ?? "unknown").slice(0, 160),
+							});
+						}
 						if (out.escalate) {
 							run.status = "awaiting_human";
 							saveRunMeta(run);
