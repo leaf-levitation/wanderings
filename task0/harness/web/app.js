@@ -59,6 +59,9 @@ async function selectRun(runId) {
 	renderRuns((await (await fetch("/api/runs")).json()).active ?? []);
 	const state = await (await fetch(`/api/runs/${runId}`)).json();
 	$("#resume").classList.toggle("hidden", !!state.wsAttached);
+	$("#views").classList.toggle("hidden", false);
+	$("#view-ws").href = `/api/runs/${runId}/export?agent=ws`;
+	$("#view-mat").href = `/api/runs/${runId}/export?agent=mat`;
 	// 重放：只取 stream_delta，超出缓冲的自动被裁掉
 	const events = await (await fetch(`/api/runs/${runId}/events`)).json();
 	for (const ev of events) {

@@ -202,6 +202,29 @@ const server = createServer(async (req, res) => {
 			});
 			return json(200, { ok: true });
 		}
+		if (sub === "export" && req.method === "GET") {
+			// pi 原生会话导出（复用 pi 渲染层，浏览器直接查看完整会话）
+			const meta = JSON.parse((await import("node:fs")).readFileSync(join(rec.dir, "run.json"), "utf8")) as {
+				wsSessionFile?: string | null;
+				matSessionFile?: string | null;
+			};
+			const agent = url.searchParams.get("agent") === "mat" ? "mat" : "ws";
+			const file = agent === "mat" ? meta.matSessionFile : meta.wsSessionFile;
+			if (!file || !existsSync(file)) return json(404, { error: "会话文件不存在" });
+			try {
+				// pi 的 export-html 未从包主入口导出（exports 封锁）——按 D8 直接引安装副本的编译文件
+				const exporter = (await import(
+					"../node_modules/@earendil-works/pi-coding-agent/dist/core/export-html/index.js"
+				)) as { exportFromFile: (p: string, opts?: { outputPath?: string }) => Promise<string> };
+				const outPath = join(rec.dir, `session-${agent}.html`);
+				await exporter.exportFromFile(file, { outputPath: outPath });
+				const html = await (await import("node:fs/promises")).readFile(outPath, "utf8");
+				res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+				return res.end(html);
+			} catch (err) {
+				return json(500, { error: String(err).slice(0, 200) });
+			}
+		}
 		if (sub === "score" && req.method === "POST") {
 			const { method, purpose, effect, score, notes } = JSON.parse(await readBody(req)) as {
 				method?: string;

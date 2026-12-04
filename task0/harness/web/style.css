@@ -11,6 +11,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe U
 .chip.done { color: var(--ok, #7dd3a0); }
 .mini { background: transparent; border: 1px solid var(--line); color: var(--fg); padding: 2px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
 .mini:hover { border-color: var(--accent); color: var(--accent); }
+#views a { margin-right: 4px; text-decoration: none; }
 .hidden { display: none; }
 #inputrow { padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; }
 #goal { flex: 2; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 7px 10px; border-radius: 6px; }
