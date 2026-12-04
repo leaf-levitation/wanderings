@@ -1,0 +1,26 @@
+{
+  "runId": "2026-12-04T08-44-37-529Z",
+  "prototype": "wanderings-harness",
+  "goal": "1+1等于几？",
+  "status": "awaiting_human",
+  "startedAt": 1796373877544,
+  "question": null,
+  "completionRequested": true,
+  "promptVersion": "v1-bc802c0d",
+  "workspaceDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-04T08-44-37-529Z\\workspace",
+  "materialsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-04T08-44-37-529Z\\materials",
+  "sessionsWsDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-04T08-44-37-529Z\\sessions\\workspace",
+  "sessionsMatDir": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-04T08-44-37-529Z\\sessions\\materials",
+  "phase": "ws",
+  "pendingYield": null,
+  "pendingJudgment": null,
+  "budget": {
+    "maxMinutes": 20,
+    "maxTokens": 20000000
+  },
+  "tokensUsed": 47706,
+  "budgetExhausted": false,
+  "pendingYieldBack": false,
+  "wsSessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-04T08-44-37-529Z\\sessions\\workspace\\2026-12-04T08-44-37-547Z_01a2403a-132a-70a5-a591-0d6dcfe8f1fc.jsonl",
+  "matSessionFile": "C:\\Users\\31360\\Desktop\\P01-toy\\wanderings\\task0\\harness\\runs\\2026-12-04T08-44-37-529Z\\sessions\\materials\\2026-12-04T08-44-43-231Z_01a2403a-295f-70a5-a591-0d6efd8b3dec.jsonl"
+}
